@@ -1,64 +1,53 @@
-# App Shell & Navigation
+# App-Shell & Navigation
 
-> The app-wide map of **the frame every feature is shown inside** — navigation, layout regions, and the patterns each page repeats.
+> Die app-weite Übersicht über **den Rahmen, in dem jedes Feature angezeigt wird**: Navigation, Layout-Bereiche und die Muster, die jede Seite wiederholt.
 >
-> - Created by `/init` (the first holistic pass: top-level areas + layout).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** structure, not styling. Which areas exist, where they live, who sees them, what every page shares. Colors, fonts, and component styling belong in `docs/design-system.md`; a single page's internals belong in that feature's `design.md`.
->
-> Without this map the shell grows by accretion — every feature adds a nav item and a header variant in its own `design.md`, and nobody owns the whole. Rebuilding it later is then expensive, because no acceptance criterion says what it is supposed to do.
+> - Erstellt von `/init` (2026-12-06).
+> - Wird von `/architecture` verfeinert, sobald ein Feature entworfen wird.
+> - **Ebene:** Struktur, nicht Gestaltung. Farben, Schriften und Komponenten-Styling stehen in `docs/design-system.md`. Die Innenteile einer einzelnen Seite gehören in das `design.md` des jeweiligen Features.
 
-## Owning feature
+## Zuständiges Feature
 
-_The feature whose `spec.md` carries the shell's acceptance criteria (e.g. `PROJ-1 App Shell & Navigation`), or "none — shell is trivial" for a single-screen app. Changes to the shell are refined there, not invented per feature._
+Owner: PROJ-1 Benutzerkonto & Login. Die Prüfung verlangt den geschützten Bereich als Teil von Feature 1. PROJ-1 baut deshalb den Rahmen, also Kopfzeile mit App-Name, angemeldetem Nutzer und „Abmelden“, und dazu eine zunächst leere Übersicht. PROJ-2 und PROJ-3 füllen nur den Inhalt. Änderungen am Rahmen laufen über `/refine PROJ-1`.
 
-Owner: _PROJ-X — always a feature: the App Shell feature if one exists, otherwise the feature that builds the screen the frame sits on. Changes to the frame go through `/refine` on this feature._
+## Bereiche
 
-## Top-Level Areas
+Es gibt keine Navigation, nur Routen.
 
-_The places a user can navigate to. One row per nav entry — not one row per page._
+| Bereich | Was der Nutzer dort tut | Sichtbar für | Zuständiges Feature |
+|---|---|---|---|
+| Anmelden / Registrieren | Konto anlegen, sich anmelden | Abgemeldete | PROJ-1 |
+| Übersicht (geschützt) | Ort, Vorhersage, Grenzwerte und Ampel auf einer Seite | Angemeldete | Rahmen: PROJ-1 · Ort & Wetter: PROJ-2 · Grenzwerte & Ampel: PROJ-3 |
 
-| Area | What the user does there | Visible to | Owning feature |
-|------|--------------------------|------------|----------------|
-| _Dashboard_ | _Overview after login_ | _signed-in users_ | _PROJ-2_ |
-| _..._ | _..._ | _..._ | _..._ |
+## Layout-Bereiche
 
-## Layout Regions
+- **Kopfzeile:** links der Name „PlanWetter“, rechts die E-Mail des Nutzers und „Abmelden“. Es gibt keine Seitenleiste.
+- **Inhalt:** eine Spalte mit begrenzter Breite. Darin stehen Abschnitte als Karten: Ort & Vorhersage (PROJ-2), Grenzwerte und Bewertung (PROJ-3).
+- **Mobil:** Die Karten stehen untereinander, die Kopfzeile bleibt einzeilig. Ein Burger-Menü ist nicht nötig.
 
-_The fixed frame. Name each region and what belongs in it._
+## Seitenmuster
 
-- **Sidebar:** _the top-level areas, logo at the top, account menu at the bottom_
-- **Header:** _page title, primary action for that page_
-- **Content:** _the feature's own UI_
-- **Mobile:** _how the sidebar behaves below `md` (burger / drawer / bottom bar)_
+- **Abschnittskopf:** Titel, optional eine Zeile Erklärung, die Hauptaktion rechts (z. B. „Wetter prüfen“).
+- **Laden:** Skeleton im betroffenen Abschnitt, nicht als Vollbild.
+- **Leer:** ein erklärender Satz und die nächste Aktion, z. B. „Noch kein Ort gespeichert, Ort suchen“.
+- **Fehler:** Inline-Hinweis im Abschnitt mit verständlicher Meldung ohne technische Details und mit „Erneut versuchen“. Es werden keine alten Werte als aktuell angezeigt.
+- **Rückmeldung:** Toast für „Gespeichert“ und ähnliche Meldungen.
 
-## Page Pattern
+## Anmeldestatus
 
-_What every page repeats, so features don't each invent their own. `/build` follows this instead of guessing._
+- **Abgemeldet:** nur die Seiten zum Anmelden und Registrieren. Geschützte Routen leiten zur Anmeldung um.
+- **Angemeldet:** die Übersicht. Die Anmeldeseiten leiten zur Übersicht weiter.
+- **Rollen:** keine.
 
-- **Page header:** _title, optional subtitle, primary action on the right_
-- **Loading state:** _skeleton / spinner, and where_
-- **Empty state:** _what an area with no data shows_
-- **Error state:** _how a failed load is presented_
-- **Toasts / feedback:** _where confirmations appear_
+## Shell-Komponenten
 
-## Auth States
+Die Dateipfade legt `/architecture` für PROJ-1 fest und trägt sie hier ein.
 
-_The shell usually differs by who is looking. Say how._
-
-- **Signed out:** _which areas are reachable, what the shell shows_
-- **Signed in:** _..._
-- **Roles (if any):** _which areas each role sees_
-
-## Shell Components
-
-_The shared building blocks and where they live, so nothing gets rebuilt per feature._
-
-| Component | File | Purpose |
-|-----------|------|---------|
-| _AppSidebar_ | _`src/components/app-sidebar.tsx`_ | _top-level navigation_ |
-| _..._ | _..._ | _..._ |
+| Komponente | Datei | Zweck |
+|---|---|---|
+| Kopfzeile (App-Header) | _wird in `/architecture` PROJ-1 festgelegt_ | App-Name, Nutzer-E-Mail, Abmelden |
+| Geschütztes Layout | _wird in `/architecture` PROJ-1 festgelegt_ | Rahmen und Zugriffsschutz für die Übersicht |
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that adds a nav entry, a layout region, or a new page pattern, it updates this map first, so later features build against an accurate frame. Behavior changes to the shell go through `/refine` on the owning feature — never straight into a feature's `design.md`._
+_Dies ist ein lebendes Dokument. Wenn `/architecture` ein Feature entwirft, das einen Bereich, einen Layout-Bereich oder ein neues Seitenmuster hinzufügt, aktualisiert es zuerst diese Übersicht. Verhaltensänderungen am Rahmen laufen über `/refine` auf dem zuständigen Feature._

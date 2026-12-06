@@ -25,8 +25,11 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
+| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und ab; nur Angemeldete erreichen den geschützten Bereich, ihr Profil ist durch RLS geschützt. | Roadmap | — | 2026-12-06 |
+| PROJ-2 | Ort & Wetterabruf | Nutzer suchen und speichern ihren Ort; die App ruft dafür die Open-Meteo-Vorhersage für bis zu drei Tage ab und zeigt sie mit Quelle, Abrufzeit sowie Lade-, Leer- und Fehlerzuständen. | Roadmap | — | 2026-12-06 |
+| PROJ-3 | Persönliche Wetterbewertung | Nutzer legen Grenzwerte für Temperatur, Niederschlag und Wind fest; die App bewertet die Vorhersage als Grün, Gelb oder Rot, begründet das Ergebnis und speichert die letzte Prüfung. | Roadmap | — | 2026-12-06 |
 
-**Build order:** _P0 (MVP): PROJ-1 → PROJ-2 · P1: PROJ-3 (needs PROJ-2) · P2: PROJ-4 (needs PROJ-2) — written by `/init`, kept current by `/refine`_
+**Build order:** P0 (MVP): PROJ-1 → PROJ-2 (needs PROJ-1) → PROJ-3 (needs PROJ-1, PROJ-2)
 
 <!-- Add features above this line -->
 
@@ -36,4 +39,4 @@
 
 - _v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2_
 
-## Next Available ID: PROJ-1
+## Next Available ID: PROJ-4

@@ -1,38 +1,39 @@
-# Data Model
+# Datenmodell
 
-> The app-wide map of **what data this product stores and how it connects** — the shared blueprint every feature's tables conform to.
+> Die app-weite Übersicht, **welche Daten das Produkt speichert und wie sie zusammenhängen**. Sie ist der gemeinsame Bauplan, an den sich die Tabellen aller Features halten.
 >
-> - Created by `/init` (the first holistic pass: entities + relationships).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** entities, relationships, and ownership live here (product-level, anyone can read them). Column types, indexes, and exact foreign keys are decided per feature in that feature's `design.md` — not here.
+> - Erstellt von `/init` (2026-12-06): Entitäten und Beziehungen.
+> - Wird von `/architecture` verfeinert, sobald ein Feature entworfen wird.
+> - **Ebene:** Hier stehen nur Entitäten, Beziehungen und Eigentümerschaft. Spaltentypen, Indizes und genaue Fremdschlüssel legt das `design.md` des jeweiligen Features fest.
 
-## Entities
+## Entitäten
 
-_Each entity is a kind of thing the app stores (a real-world noun). List the ones you know so far with a one-line purpose and who owns or can see it. No column types — just the thing and what it's for._
+| Entität | Was sie darstellt | Gehört / sichtbar für | Eingeführt von |
+|---|---|---|---|
+| profiles | Profil eines Kontos, entsteht automatisch bei der Registrierung | nur der Nutzer selbst (RLS) | PROJ-1 |
+| saved_locations | Der gespeicherte Ort des Nutzers: Name, Region bzw. Land und Koordinaten aus der Ortssuche | nur der Nutzer selbst (RLS) | PROJ-2 |
+| weather_thresholds | Persönliche Grenzwerte für Temperatur (min/max), Niederschlag (Wahrscheinlichkeit/Menge) und Wind, jeweils mit einer Grenze für „beachtenswert“ (Gelb) und „kritisch“ (Rot). Die genauen Regeln legt `/write-spec` PROJ-3 fest. | nur der Nutzer selbst (RLS) | PROJ-3 |
+| weather_checks | Die zuletzt gespeicherte Wetterprüfung: Zeitpunkt, Quelle, die bewerteten Vorhersagewerte, Ampelfarbe und Gründe | nur der Nutzer selbst (RLS) | PROJ-3 |
+| *Vorhersage* (nicht gespeichert) | Antwort von Open-Meteo, nur flüchtig für Anzeige und Bewertung. Sie dient nie als Ersatz bei einem Ausfall. | — | PROJ-2 |
 
-| Entity | What it represents | Owned by / who can see it |
-|--------|--------------------|---------------------------|
-| _profiles_ | _A user's account profile_ | _the user themselves_ |
-| _..._ | _..._ | _..._ |
+## Beziehungen
 
-## Relationships
+- Ein Profil gehört genau zu einem Supabase-Auth-Nutzer.
+- Ein Profil hat **höchstens einen** gespeicherten Ort (MVP-Rahmen). Mit einem neuen Ort wird der alte ersetzt.
+- Ein Profil hat **höchstens einen** Satz Grenzwerte.
+- Ein Profil hat **höchstens eine** letzte Wetterprüfung. Eine neue Prüfung ersetzt die alte. Die Prüfung hält Ortsname und Werte als Momentaufnahme fest, damit sie nachvollziehbar bleibt, auch wenn Ort oder Grenzwerte sich später ändern.
+- Jede nutzerbezogene Tabelle ist an den Eigentümer gebunden und per RLS auf ihn beschränkt.
 
-_How the entities connect, in plain language. This is where coherence comes from — get the connections right once, up front._
-
-- _A profile has many ..._
-- _Each ... belongs to exactly one ..._
-- _A ... can have many ..._
-
-## Diagram (optional)
-
-_A simple text sketch of the model, filled in as it firms up._
+## Diagramm
 
 ```
-profiles
-  └─ owns many ...
-        └─ has many ...
+auth.users
+  └─ profiles (1:1)
+        ├─ saved_locations     (0..1)
+        ├─ weather_thresholds  (0..1)
+        └─ weather_checks      (0..1, Momentaufnahme von Ort, Werten, Grenzwerten, Ergebnis)
 ```
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that introduces or changes an entity, it updates this map first, so later features build against an accurate picture. Run `/init` to create the first version from your feature map._
+_Dies ist ein lebendes Dokument. Wenn `/architecture` ein Feature entwirft, das eine Entität einführt oder ändert, aktualisiert es zuerst diese Übersicht._
