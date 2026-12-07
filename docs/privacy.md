@@ -1,72 +1,66 @@
-# Privacy Record — what this product does with personal data
+# Datenschutz-Übersicht — was PlanWetter mit personenbezogenen Daten macht
 
-> The honest overview of which personal data this product processes, why, and for how long.
+> Die ehrliche Übersicht, welche personenbezogenen Daten das Produkt verarbeitet, wozu und wie lange.
 >
-> - Created and kept current by `/dsgvo`, one entry per processing purpose.
-> - Grows with the product: when a feature changes what is stored, its entry changes too.
-> - **Altitude:** purposes, legal bases, retention, and who else sees the data. Field-level detail lives in `docs/data-model.md` and the feature designs.
+> - Angelegt und aktuell gehalten von `/dsgvo`, ein Eintrag pro Verarbeitungszweck.
+> - Wächst mit dem Produkt: Ändert ein Feature, was gespeichert wird, ändert sich auch sein Eintrag.
+> - **Ebene:** Zwecke, Rechtsgrundlagen, Speicherdauer und wer die Daten noch sieht. Felder und Tabellen stehen in `docs/data-model.md` und in den Feature-Designs.
 >
-> This maps closely onto the record of processing activities (*Verarbeitungsverzeichnis*, Art. 30 GDPR; Art. 12 Swiss DSG) — but it is an engineering document, not a legal filing. A lawyer or your data protection officer / advisor has the final word on whether it is complete for your situation.
+> Das Dokument entspricht weitgehend dem Verarbeitungsverzeichnis (Art. 30 DSGVO). Es ist aber ein technisches Arbeitsdokument und keine rechtliche Erklärung. Ob es für den konkreten Fall vollständig ist, entscheidet ein Anwalt oder ein Datenschutzbeauftragter.
 
-**Applicable law:** _GDPR (EU/DE) · DSG (CH) · both — from `.ai-eng-kit` → `law`; the rules are in `docs/law/`_
-**Data protection stance:** _lean | standard | strict — set in `docs/PRD.md` → Constraints_
-**Controller (Verantwortlicher):** _your company / your name and address — the legal entity behind the product_
-**Last reviewed:** _YYYY-MM-DD_
+**Anwendbares Recht:** DSGVO (EU/DE) mit BDSG und TDDDG, siehe `docs/law/gdpr.md`
+**Datenschutz-Haltung:** lean (siehe `docs/PRD.md` → Rahmenbedingungen)
+**Verantwortlicher:** Studentisches Praxisprojekt. Der Verantwortliche wird benannt, bevor die App mit echten Nutzern betrieben wird.
+**Betrieb:** nur lokal (`npm run dev`), kein öffentliches Deployment, nur Testkonten von Entwickler und Prüfer
+**Zuletzt geprüft:** 2026-12-07 (`/dsgvo PROJ-1`)
 
 ---
 
-## Processing activities
+## Verarbeitungstätigkeiten
 
-_One row per purpose, not per table. "Run user accounts" is a purpose; "the profiles table" is not._
+| Zweck | Daten | Von wem | Rechtsgrundlage | Speicherdauer | Beteiligte Dienste |
+|---|---|---|---|---|---|
+| Benutzerkonten betreiben (PROJ-1) | E-Mail-Adresse, Passwort-Hash, Zeitpunkt der Registrierung und der Anmeldungen, Profil (Konto-Verknüpfung, Registrierungszeitpunkt), Sitzungs-Cookie | Registrierte Nutzer | Art. 6 Abs. 1 lit. b DSGVO (Vertrag: ohne Konto gibt es keinen geschützten Bereich). Das Sitzungs-Cookie ist unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG), deshalb ist keine Einwilligung nötig. | Bis zur Löschung des Kontos | Supabase (EU) |
+| Login und Registrierung vor Missbrauch schützen (PROJ-1) | IP-Adresse beziehungsweise Quelle, Zähler für Fehlversuche pro E-Mail-Adresse, Signale der Bot-Prüfung (Browser- und Geräteeigenschaften) | Besucher der Anmelde- und Registrierungsseite | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Schutz der Konten vor automatisiertem Raten und Massenregistrierung) | Zähler: höchstens für die Dauer des Zeitfensters (15 Minuten beim Login, 1 Stunde bei der Registrierung). Auth-Protokolle bei Supabase: **noch nicht ermittelt**. | Supabase (EU); Anbieter der Bot-Prüfung (**wird in `/architecture` festgelegt**) |
 
-| Purpose | Data | Whose | Why it is lawful | Retention | Processors involved |
-|---------|------|-------|------------------|-----------|---------------------|
-| _Run user accounts_ | _Email, password hash, display name_ | _Registered users_ | _GDPR: Art. 6(1)(b) contract · DSG: expected purpose, no justification needed_ | _Until account deletion_ | _Supabase (EU)_ |
-| _..._ | _..._ | _..._ | _..._ | _..._ | _..._ |
+## Besondere Kategorien von Daten
 
-## Sensitive data
+- Keine. PROJ-1 speichert keine Gesundheits-, biometrischen oder anderen Daten nach Art. 9 DSGVO.
 
-_Health, biometrics, genetics, ethnicity, political opinion, religion, trade union membership, sex life or orientation, criminal matters — and, under the Swiss DSG, social-assistance measures and administrative proceedings (Art. 9 GDPR · Art. 5 lit. c DSG). These carry much stricter rules — usually explicit consent. List them separately so nobody overlooks them, or write "none"._
+## Auftragsverarbeiter
 
-- _none_
+| Dienst | Was er verarbeitet | Region | AVV abgeschlossen | Außerhalb der angemessenen Länder? |
+|---|---|---|---|---|
+| Supabase | Konten, Profile, Auth-Protokolle (inkl. IP-Adressen), alle App-Daten | eu-central-1 (Frankfurt), bestätigt am 2026-12-07 | ☐ (im Supabase-Dashboard abschließen) | US-Unternehmen, Hosting in der EU |
+| Bot-Prüfung (Anbieter offen) | IP-Adresse, Browser- und Geräteeigenschaften bei der Registrierung | noch nicht ermittelt | ☐ | noch nicht ermittelt (die üblichen Anbieter sind US-Unternehmen) |
 
-## Processors (Auftragsverarbeiter · Auftragsbearbeiter)
+Es gibt kein Hosting, kein Analytics und kein Fehler-Tracking. Kontodaten werden außerhalb der App nicht weiterverarbeitet, also nicht exportiert und an kein Support-Tool gegeben (bestätigt am 2026-12-07).
 
-_Every external service that touches personal data on your behalf (Art. 28 GDPR · Art. 9 DSG). Each needs a data processing agreement (AVV / DPA) — normally a checkbox or a downloadable document in the provider's dashboard. Under the DSG the countries you export to also have to be named in the privacy policy._
+## Betroffenenrechte — wie das Produkt sie erfüllt
 
-| Service | What it processes | Region | DPA signed | Outside the adequate countries? |
-|---------|-------------------|--------|------------------|----------------|
-| _Supabase_ | _All application data_ | _eu-central-1 (Frankfurt)_ | _☐_ | _US company, EU hosting_ |
-| _Vercel_ | _Requests, logs_ | _..._ | _☐_ | _..._ |
-| _Sentry_ | _Error reports (scrubbed)_ | _..._ | _☐_ | _..._ |
+| Recht | DSGVO | Wie PlanWetter es umsetzt |
+|---|---|---|
+| Auskunft / Kopie | Art. 15 | Die E-Mail-Adresse steht in der Kopfzeile. Eine vollständige Auskunft gibt es manuell auf Anfrage beim Verantwortlichen. |
+| Berichtigung | Art. 16 | Eine Änderung der E-Mail-Adresse ist in PROJ-1 nicht vorgesehen. Ersatzweise kann man das Konto löschen und neu anlegen. |
+| Löschung | Art. 17 | Selbst in der App: „Konto löschen“ löscht Konto und Profil sofort aus dem laufenden System (PROJ-1 AC-22). Die Daten aus PROJ-2 und PROJ-3 prüfen diese Features jeweils mit einem eigenen Kriterium. |
+| Datenübertragbarkeit | Art. 20 | Manuell auf Anfrage |
+| Widerspruch | Art. 21 | Betrifft nur den Missbrauchsschutz (berechtigtes Interesse). Manuell auf Anfrage. |
 
-## Data subject rights — how they are served
+> Frist: **ein Kalendermonat** (Art. 12 Abs. 3 DSGVO), in komplexen Fällen um zwei Monate verlängerbar, wenn die Person innerhalb des ersten Monats informiert wird.
 
-_Which part of the app actually delivers each right. "By email, manually" is a valid answer for a small product; leaving it blank is not._
+## Offene Punkte
 
-| Right | GDPR | DSG | How this product delivers it |
-|-------|------|-----|------------------------------|
-| Access / copy | Art. 15 | Art. 25 | _..._ |
-| Rectification | Art. 16 | Art. 32 | _..._ |
-| Erasure | Art. 17 | Art. 32 / Art. 6 Abs. 4 | _..._ |
-| Portability | Art. 20 | Art. 28 (narrower) | _..._ |
-| Objection | Art. 21 | Art. 30 Abs. 2 | _..._ |
+- [ ] AVV mit Supabase im Dashboard abschließen
+- [ ] Anbieter der Bot-Prüfung in `/architecture` PROJ-1 festlegen, dann Region, AVV und Drittlandtransfer hier eintragen
+- [ ] Muss das Login-Limit pro E-Mail-Adresse in einem eigenen Speicher gezählt werden, käme ein weiterer Auftragsverarbeiter hinzu. Das klärt `/architecture`, danach Eintrag hier.
+- [ ] Speicherdauer der Supabase-Auth-Protokolle (IP-Adressen) und der Backups in `/architecture` PROJ-1 ermitteln und hier eintragen, falls sie über die Kontolöschung hinaus bestehen. Die Fristen gehören auch in die Datenschutzhinweise (PROJ-1 AC-23).
+- [ ] PROJ-2 und PROJ-3 bekommen bei `/write-spec` je ein Akzeptanzkriterium, das prüft, ob ihre gespeicherten Nutzerdaten (Ort, Grenzwerte, letzte Prüfung) mit dem Konto gelöscht werden (Vorgabe aus `/dsgvo PROJ-1`, 2026-12-07)
+- [ ] Verantwortlichen und Kontaktweg benennen, bevor echte Nutzer dazukommen
 
-> Deadline: **one calendar month** under the GDPR (Art. 12(3), extendable by two for complex cases if the person is told within the first), **30 days** under the DSG (Art. 25 Abs. 7).
+## Für einen Anwalt / Datenschutzbeauftragten
 
-## Open points
-
-_What is still unresolved, and who resolves it. `/dsgvo` adds items here; they leave when they are actually done._
-
-- [ ] _e.g. AVV with Sentry not yet signed_
-- [ ] _e.g. Retention period for uploaded files never decided_
-
-## For a lawyer / data protection officer or advisor
-
-_Questions that need a human. Keep the context with each question so it can be asked without re-explaining the product._
-
-- _e.g. Our free tier keeps analytics data for 24 months on legitimate interest — is that defensible for a B2C product with no login requirement?_
+- **Bot-Prüfung ohne Einwilligung?** Die Registrierung soll durch einen CAPTCHA-Dienst geschützt werden, etwa Cloudflare Turnstile oder hCaptcha (beides US-Anbieter). Der Dienst liest Browser- und Geräteeigenschaften aus. Reicht dafür das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO), und gilt der Zugriff als „unbedingt erforderlich“ im Sinne von § 25 Abs. 2 Nr. 2 TDDDG? Oder braucht es vorher eine Einwilligung? Hintergrund: Es gibt nur Testkonten und kein öffentliches Deployment. Relevant wird die Frage, sobald die App öffentlich betrieben wird.
 
 ---
 
-_Run `/dsgvo` to create the first version of this record, and again whenever a feature changes what personal data the product holds._
+_`/dsgvo` erneut ausführen, sobald ein Feature ändert, welche personenbezogenen Daten das Produkt speichert (als Nächstes PROJ-2: gespeicherter Ort)._
