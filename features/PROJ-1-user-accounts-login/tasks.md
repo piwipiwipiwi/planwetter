@@ -13,19 +13,19 @@
 
 - [x] T1  Pakete und Grundgerüst: `@marsidev/react-turnstile` installieren, Supabase-CLI (`supabase`) als Entwicklungsabhängigkeit, `supabase init`, Variablennamen mit Platzhalterwerten (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) im Beispiel-Env  · files: package.json, package-lock.json, .env.local.example, supabase/config.toml  · → AC-7, AC-8, AC-11, AC-22
   - Hinweis `/build`: Die CLI 3.5 legt `supabase/config.jsonc` statt `config.toml` an (lokaler Spiegel: Passwortlänge 8, Turnstile). Das Beispiel-Env sperrt die Projekt-Leitplanke auch für Schreibzugriffe; die zwei Zeilen trägt der Nutzer ein.
-- [ ] U1 [user]  Supabase-Auth: E-Mail-Bestätigung aus, neue Registrierungen erlaubt, Passwort-Mindestlänge 8 ohne Zeichenklassen-Pflicht  · where: Supabase → Authentication → Sign In / Providers → Email („Confirm email“ aus) und „Allow new users to sign up“ an  · → AC-1, AC-3
-- [ ] U2 [user]  Turnstile-Widget anlegen, Site-Key privat in `.env.local` als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` eintragen  · where: Cloudflare-Dashboard → Turnstile → Add widget (Hostname `localhost`, Modus „Managed“)  · → AC-7
-- [ ] U3 [user]  CAPTCHA einschalten (Anbieter Cloudflare Turnstile, Secret aus dem Widget nur hier eintragen); Prüfung gegen geleakte Passwörter bleibt aus  · where: Supabase → Authentication → Attack Protection → Enable Captcha  · → AC-7, AC-11
-- [ ] U4 [user]  Supabase-Limits auf Standard lassen (Anmelden/Registrieren 30 pro 5 Minuten, Passwort-Login 150 pro 5 Minuten, pro IP)  · where: Supabase → Authentication → Rate Limits  · → AC-8, AC-11, AC-12
-- [ ] U5 [user]  Audit-Logs nicht in die Datenbank schreiben  · where: Supabase → Authentication → Audit Logs → „Write audit logs to the database“ aus  · → AC-23
-- [ ] U6 [user]  Service-Role-Schlüssel privat in `.env.local` als `SUPABASE_SERVICE_ROLE_KEY` eintragen (nie in den Chat, nie mit `NEXT_PUBLIC_`)  · where: Supabase → Project Settings → API Keys → `service_role` / Secret key  · → AC-8, AC-11, AC-12, AC-22
-- [ ] U7 [user]  Auftragsverarbeitungsvertrag (AVV) mit Supabase annehmen  · where: Supabase → Organization Settings → Legal Documents  · → AC-23
+- [x] U1 [user]  Supabase-Auth: E-Mail-Bestätigung aus, neue Registrierungen erlaubt, Passwort-Mindestlänge 8 ohne Zeichenklassen-Pflicht  · where: Supabase → Authentication → Sign In / Providers → Email („Confirm email“ aus) und „Allow new users to sign up“ an  · → AC-1, AC-3
+- [x] U2 [user]  Turnstile-Widget anlegen, Site-Key privat in `.env.local` als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` eintragen  · where: Cloudflare-Dashboard → Turnstile → Add widget (Hostname `localhost`, Modus „Managed“)  · → AC-7
+- [x] U3 [user]  CAPTCHA einschalten (Anbieter Cloudflare Turnstile, Secret aus dem Widget nur hier eintragen); Prüfung gegen geleakte Passwörter bleibt aus  · where: Supabase → Authentication → Attack Protection → Enable Captcha  · → AC-7, AC-11
+- [x] U4 [user]  Supabase-Limits auf Standard lassen (Anmelden/Registrieren 30 pro 5 Minuten, Passwort-Login 150 pro 5 Minuten, pro IP)  · where: Supabase → Authentication → Rate Limits  · → AC-8, AC-11, AC-12
+- [x] U5 [user]  Audit-Logs nicht in die Datenbank schreiben  · where: Supabase → Authentication → Audit Logs → „Write audit logs to the database“ aus  · → AC-23
+- [x] U6 [user]  Service-Role-Schlüssel privat in `.env.local` als `SUPABASE_SERVICE_ROLE_KEY` eintragen (nie in den Chat, nie mit `NEXT_PUBLIC_`)  · where: Supabase → Project Settings → API Keys → `service_role` / Secret key  · → AC-8, AC-11, AC-12, AC-22
+- [x] U7 [user]  Auftragsverarbeitungsvertrag (AVV) mit Supabase annehmen  · where: Supabase → Organization Settings → Legal Documents  · → AC-23
 
 ## Ebene 2 — Datenbank
 
 - [x] T2 [P]  Migration `profiles`: Tabelle (ID = Konto-ID mit Löschweitergabe, Registrierungszeitpunkt), Trigger legt bei Registrierung genau ein Profil an. RLS eingeschaltet. **Leserecht (SELECT) ausdrücklich für die Rolle `authenticated`**; die RLS-Regel beschränkt es auf das eigene Profil (ID = angemeldeter Nutzer). Keine Rechte für Anlegen, Ändern, Löschen durch Nutzer, keinerlei Rechte für `anon`  · files: supabase/migrations/<ts>_proj1_profiles.sql  · → AC-2, AC-20, AC-21, AC-22, EC-3
 - [x] T3 [P]  Migration Anmeldeschutz: Tabellen `auth_throttle_events` und `auth_throttle_locks` (RLS an, keine Policies, keine Rechte für `anon`/`authenticated`); Funktionen „Anmeldeversuch beginnen“, „Anmeldeversuch abschließen“, „Registrierungsversuch verbuchen“, „Zähler aufräumen“. **Ausführungsrecht ausschließlich für `service_role`**: für `public`, `anon` und `authenticated` entzogen. `pg_cron` mit den Jobs „Zähler aufräumen“ (alle 5 Minuten) und „Job-Protokoll aufräumen“ (täglich, 7 Tage behalten)  · files: supabase/migrations/<ts>_proj1_auth_throttle.sql  · → AC-8, AC-11, AC-12, EC-5
-- [ ] U8 [user]  Nach T2 und T3: Migrationen ins Projekt übertragen (`npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`)  · where: Terminal im Projektordner  · → AC-2, AC-8, AC-11, AC-12, AC-20, AC-21, AC-22
+- [x] U8 [user]  Nach T2 und T3: Migrationen ins Projekt übertragen (`npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`)  · where: Terminal im Projektordner  · → AC-2, AC-8, AC-11, AC-12, AC-20, AC-21, AC-22
 
 ## Ebene 3 — Server-Bausteine
 
