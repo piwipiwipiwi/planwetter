@@ -35,7 +35,7 @@
 
 ## Ebene 4 — Server Actions
 
-- [ ] T7  Server Actions `signUp`, `signIn` (Platz reservieren, Supabase aufrufen, abschließen), `signOut` (global), `deleteAccount` (eigene ID nur aus `requireUser()`), Zeitlimit 10 Sekunden, mit Tests  · files: src/features/auth/auth.actions.ts, src/features/auth/auth.actions.test.ts  · → AC-1, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-17, AC-22, EC-1, EC-3, EC-4
+- [x] T7  Server Actions `signUp`, `signIn` (Platz reservieren, Supabase aufrufen, abschließen), `signOut` (global), `deleteAccount` (eigene ID nur aus `requireUser()`), Zeitlimit 10 Sekunden, mit Tests  · files: src/features/auth/auth.actions.ts, src/features/auth/auth.actions.test.ts  · → AC-1, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-17, AC-22, EC-1, EC-3, EC-4
 
 ## Ebene 5 — Oberflächen-Bausteine
 
