@@ -14,6 +14,7 @@ const throttle = {
   beginLoginAttempt: vi.fn(),
   finishLoginAttempt: vi.fn(),
   recordSignupAttempt: vi.fn(),
+  releaseSignupAttempt: vi.fn(),
 }
 vi.mock('./throttle.data', () => throttle)
 
@@ -45,7 +46,7 @@ beforeEach(() => {
   vi.useRealTimers()
   vi.spyOn(console, 'error').mockImplementation(() => {})
   throttle.beginLoginAttempt.mockResolvedValue({ status: 'allowed', eventIds: [1, 2] })
-  throttle.recordSignupAttempt.mockResolvedValue({ status: 'allowed' })
+  throttle.recordSignupAttempt.mockResolvedValue({ status: 'allowed', eventId: 5 })
   throttle.finishLoginAttempt.mockResolvedValue(undefined)
   cookieStore.getAll.mockReturnValue([{ name: 'sb-ref-auth-token.0' }, { name: 'theme' }])
 })
@@ -160,6 +161,18 @@ describe('signUp', () => {
   it('AC-7: captcha failure', async () => {
     auth.signUp.mockResolvedValue({ data: {}, error: { code: 'captcha_failed', status: 400 } })
     expect((await signUp(input)).formError?.code).toBe('captcha_failed')
+  })
+
+  it('BUG-5 (AC-7, AC-8): a failed bot check gives its counted attempt back, other outcomes keep it', async () => {
+    throttle.recordSignupAttempt.mockResolvedValue({ status: 'allowed', eventId: 42 })
+    auth.signUp.mockResolvedValue({ data: {}, error: { code: 'captcha_failed', status: 400 } })
+    await signUp(input)
+    expect(throttle.releaseSignupAttempt).toHaveBeenCalledWith(42)
+
+    throttle.releaseSignupAttempt.mockClear()
+    auth.signUp.mockResolvedValue({ data: {}, error: { code: 'user_already_exists', status: 422 } })
+    await signUp(input)
+    expect(throttle.releaseSignupAttempt).not.toHaveBeenCalled()
   })
 
   it('no session although confirm email should be off → EC-1 message', async () => {

@@ -22,7 +22,12 @@ import {
 } from './auth.rules'
 import { signInSchema, signUpSchema } from './auth.schema'
 import { hasSessionCookie, requireUser } from './session'
-import { beginLoginAttempt, finishLoginAttempt, recordSignupAttempt } from './throttle.data'
+import {
+  beginLoginAttempt,
+  finishLoginAttempt,
+  recordSignupAttempt,
+  releaseSignupAttempt,
+} from './throttle.data'
 
 const SUPABASE_TIMEOUT_MS = 10_000 // not exported: a "use server" file may only export async functions
 
@@ -61,9 +66,11 @@ export async function signUp(input: unknown): Promise<AuthFormResult> {
   if (!parsed.success) return fieldErrors(parsed.error) // nothing is counted (AC-3, AC-4)
   const { email, password, captchaToken } = parsed.data
 
+  let eventId: number
   try {
     const attempt = await recordSignupAttempt()
     if (attempt.status === 'limited') return signupLimitError() // AC-8
+    eventId = attempt.eventId
   } catch {
     console.error('auth.signup.unavailable', 'throttle')
     return unavailableError()
@@ -87,6 +94,9 @@ export async function signUp(input: unknown): Promise<AuthFormResult> {
 
   if (kind) {
     if (kind === 'unavailable') console.error('auth.signup.unavailable', 'supabase')
+    // The slot is counted before Supabase checks the CAPTCHA; a rejected bot check gives it back,
+    // so failed Turnstile attempts never use up the five signups per hour (AC-7, AC-8, BUG-5).
+    if (kind === 'captcha_failed') await releaseSignupAttempt(eventId)
     return signUpError(kind)
   }
   redirect('/dashboard') // AC-1; the profile row comes from the trigger (AC-2)

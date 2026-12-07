@@ -33,7 +33,7 @@ const beginResult = z.discriminatedUnion('status', [
 ])
 
 const signupResult = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('allowed') }),
+  z.object({ status: z.literal('allowed'), event_id: z.number().int() }),
   z.object({ status: z.literal('limited'), retry_after_seconds: z.number() }),
 ])
 
@@ -78,7 +78,9 @@ export async function finishLoginAttempt(
   }
 }
 
-export type SignupAttemptResult = { status: 'allowed' } | { status: 'limited'; retryAfterSeconds: number }
+export type SignupAttemptResult =
+  | { status: 'allowed'; eventId: number }
+  | { status: 'limited'; retryAfterSeconds: number }
 
 /** „Registrierungsversuch verbuchen“. Throws when the database cannot be reached (caller → EC-1). */
 export async function recordSignupAttempt(): Promise<SignupAttemptResult> {
@@ -88,6 +90,19 @@ export async function recordSignupAttempt(): Promise<SignupAttemptResult> {
   if (error) throw new Error(`record_signup_attempt failed: ${error.code ?? 'unknown'}`)
   const result = signupResult.parse(data)
   return result.status === 'allowed'
-    ? { status: 'allowed' }
+    ? { status: 'allowed', eventId: result.event_id }
     : { status: 'limited', retryAfterSeconds: result.retry_after_seconds }
+}
+
+/**
+ * Gives back the slot of a signup the bot check rejected (AC-7, BUG-5). Never throws: if it
+ * fails, the attempt simply stays counted, which is the safe direction.
+ */
+export async function releaseSignupAttempt(eventId: number): Promise<void> {
+  try {
+    const { error } = await createAdminClient().rpc('release_signup_attempt', { p_event_id: eventId })
+    if (error) console.error('auth.throttle.release_failed', error.code ?? 'unknown')
+  } catch {
+    console.error('auth.throttle.release_failed', 'unreachable')
+  }
 }

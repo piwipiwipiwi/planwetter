@@ -9,13 +9,25 @@ type CookieOpts = {
   setAll: (c: { name: string; value: string; options: object }[], h?: Record<string, string>) => void
 }
 let claimsSub: string | null = null
+// The token is still valid locally, but the auth server has revoked the session (BUG-4).
+let sessionRevoked = false
 let cookiesToWrite: { name: string; value: string; options: object }[] = []
+const proxySignOut = vi.fn()
 vi.mock('@supabase/ssr', () => ({
   createServerClient: (_u: string, _k: string, opts: { cookies: CookieOpts }) => ({
     auth: {
       getClaims: async () => {
         if (cookiesToWrite.length) opts.cookies.setAll(cookiesToWrite, { 'Cache-Control': 'no-store' })
         return { data: claimsSub ? { claims: { sub: claimsSub } } : null, error: null }
+      },
+      getUser: async () =>
+        claimsSub && !sessionRevoked
+          ? { data: { user: { id: claimsSub } }, error: null }
+          : { data: { user: null }, error: Object.assign(new Error('session_not_found'), { status: 403 }) },
+      signOut: async (o: object) => {
+        proxySignOut(o)
+        opts.cookies.setAll([{ name: SESSION_COOKIE, value: '', options: { maxAge: 0 } }])
+        return { error: null }
       },
     },
   }),
@@ -50,6 +62,8 @@ function location(res: Response) {
 
 beforeEach(() => {
   claimsSub = null
+  sessionRevoked = false
+  proxySignOut.mockReset()
   cookiesToWrite = []
   requestCookies = []
   getUser.mockReset()
@@ -104,6 +118,15 @@ describe('proxy redirects', () => {
     cookiesToWrite = [{ name: SESSION_COOKIE, value: 'fresh', options: { path: '/' } }]
     const res = await proxy(request('/dashboard', `${SESSION_COOKIE}=old`))
     expect(res.headers.get('set-cookie')).toContain(`${SESSION_COOKIE}=fresh`)
+  })
+
+  it('BUG-4 (AC-18, EC-4): revoked session with a still-valid token → login page shows, cookies cleared, no loop', async () => {
+    claimsSub = 'user-1'
+    sessionRevoked = true
+    const res = await proxy(request('/login?notice=session-expired', `${SESSION_COOKIE}=revoked`))
+    expect(location(res)).toBeNull()
+    expect(proxySignOut).toHaveBeenCalledWith({ scope: 'local' })
+    expect(res.headers.get('set-cookie')).toContain(`${SESSION_COOKIE}=;`)
   })
 
   it('does not take a next= parameter (no open redirect)', async () => {

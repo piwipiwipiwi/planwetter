@@ -368,3 +368,20 @@ Projektweite Entscheidungen: ADR-001 (ein Supabase-Projekt). Eine neue ADR ist n
 - **Button der Registrierung heißt „Konto anlegen“** wie im Komponentenbaum, die Überschrift „Registrieren“.
 - **[P]-Aufgaben inline und nacheinander gebaut**, nicht als parallele Sub-Agenten. Die Aufgaben einer Ebene waren klein und teilten Typen aus `auth.rules.ts`. Eine Gegenprobe (Code absichtlich kaputt, Test wird rot) gibt es für jede Testdatei.
 
+
+## Umsetzungsnotizen Bugfix (`/build`, 2026-12-07)
+
+Behoben aus `qa-report.md`: BUG-1, BUG-2, BUG-4, BUG-5, BUG-6. Je Fehlerart ein Test, zuerst rot gegen den alten Code, dann grün.
+
+- **BUG-1 – Tabellenrechte für `service_role`.** Die Umgehung von RLS ersetzt keine Tabellenrechte. Die erste Throttle-Migration ist schon im gehosteten Projekt, deshalb wird nach vorn korrigiert: `20261208090000_proj1_throttle_grants.sql` vergibt die Rechte auf beide Zählertabellen und die Sequenz. `src/lib/supabase/migrations.test.ts` prüft künftig jede Migration: Zu jedem `revoke all on table` gehört ein `grant` an eine Rolle.
+- **BUG-2 – Formulare senden vor der Hydrierung per POST.** Anmelde- und Registrierungsformular haben `method="post"`. So landen E-Mail und Passwort nie in der URL, auch wenn JavaScript noch nicht geladen ist. Das Abmeldeformular (`action={signOut}`) ist schon POST und überträgt keine Zugangsdaten.
+- **BUG-4 – keine Umleitungsschleife bei widerrufener Sitzung.** `getClaims()` prüft das Token nur lokal. Auf `/login` und `/signup` fragt der Proxy deshalb vor der Umleitung zum Dashboard den Auth-Server (`getUser()`). Lehnt der ab, löscht er die Cookies lokal (`signOut({ scope: 'local' })`) und zeigt die Seite. Diese zusätzliche Anfrage gibt es nur für angemeldete Aufrufe der beiden Auth-Seiten.
+- **BUG-5 – CAPTCHA-Fehlversuche verbrauchen kein Registrierungskontingent.** `record_signup_attempt` gibt jetzt die ID des gezählten Eintrags zurück. Antwortet Supabase mit `captcha_failed`, löscht `release_signup_attempt` genau diesen Eintrag wieder: Migration `20261208090100_proj1_signup_attempt_release.sql`. Gelöscht werden kann nur ein Registrierungseintrag, der jünger als eine Minute ist. Schlägt die Freigabe fehl, bleibt der Versuch gezählt. Das ist die sichere Richtung. Bei der Anmeldung war ein CAPTCHA-Fehler schon `not_counted`.
+  - **Restrisiko:** Die reservierten Anmelde-Slots unter dem gemeinsamen Schlüssel `local` bleiben bis zum Abschluss belegt. Parallele, nicht verifizierte Anfragen können deshalb kurz „gleich erneut“ auslösen, zählen aber nicht als Fehlversuch.
+  - **Bewusst beibehalten:** Der feste Quellschlüssel `local` bleibt, siehe Umsetzungsnotizen oben.
+- **BUG-6 – Sicherheits-Header.** `next.config.ts` setzt auf jeder Antwort:
+  - die Header aus `docs/stacks/framework-nextjs.md` (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Strict-Transport-Security);
+  - dazu `Content-Security-Policy: frame-ancestors 'none'`.
+
+  Eine vollständige CSP für Skripte und Styles ist nicht gesetzt. Sie bräuchte den Report-only-Rollout aus `docs/production/security-headers.md`. Lokal geprüft mit `curl -sI /login`: alle fünf Header vorhanden.
+- **Offen für den Nutzer:** Die beiden neuen Migrationen sind noch nicht im gehosteten Projekt. Erst nach `npx supabase db push` funktionieren Anmeldung und Registrierung dort.

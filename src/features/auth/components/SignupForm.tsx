@@ -56,7 +56,7 @@ export function SignupForm() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+          <form method="post" onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
             {formError && (
               <Alert variant="destructive" role="alert">
                 <AlertDescription>

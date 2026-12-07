@@ -125,3 +125,8 @@ it('AC-5: the eye button shows and hides the password', () => {
 it('links to the signup page', () => {
   expect(screen.getByRole('link', { name: 'Registrieren' })).toHaveAttribute('href', '/signup')
 })
+
+it('BUG-2 (SEC-05): a submit before hydration is a POST, the fields never land in the URL', () => {
+  const form = screen.getByRole('button', { name: 'Anmelden' }).closest('form')
+  expect(form).toHaveAttribute('method', 'post')
+})

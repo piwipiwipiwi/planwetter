@@ -70,7 +70,21 @@ export async function proxy(request: NextRequest) {
     return redirectTo('/login', hadSessionCookie ? 'session-expired' : undefined)
   }
 
-  if (signedIn && matches(pathname, AUTH_PAGES)) return redirectTo('/dashboard')
+  if (signedIn && matches(pathname, AUTH_PAGES)) {
+    // getClaims checks the token locally (ES256). A session revoked elsewhere (sign-out on another
+    // device, account deleted) still has a valid token for up to an hour, and requireUser would
+    // send it straight back here — a redirect loop (BUG-4). Ask the auth server before redirecting;
+    // if it refuses, clear the stale cookies locally and show the page (AC-18, EC-4).
+    let confirmed = false
+    try {
+      const { data } = await supabase.auth.getUser()
+      confirmed = Boolean(data?.user)
+      if (!confirmed) await supabase.auth.signOut({ scope: 'local' })
+    } catch {
+      confirmed = false
+    }
+    if (confirmed) return redirectTo('/dashboard')
+  }
 
   if (isProtected) {
     // Back button after sign-out must not show the page from cache (AC-17).

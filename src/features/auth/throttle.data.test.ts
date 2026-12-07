@@ -10,6 +10,7 @@ const {
   beginLoginAttempt,
   finishLoginAttempt,
   recordSignupAttempt,
+  releaseSignupAttempt,
   sourceHash,
   SOURCE_KEY,
 } = await import('./throttle.data')
@@ -76,10 +77,22 @@ describe('finishLoginAttempt', () => {
   })
 })
 
+describe('releaseSignupAttempt (BUG-5)', () => {
+  it('passes the event id and never throws', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null })
+    await releaseSignupAttempt(42)
+    expect(rpc).toHaveBeenCalledWith('release_signup_attempt', { p_event_id: 42 })
+    rpc.mockRejectedValueOnce(new Error('network'))
+    await expect(releaseSignupAttempt(42)).resolves.toBeUndefined()
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'XX000' } })
+    await expect(releaseSignupAttempt(42)).resolves.toBeUndefined()
+  })
+})
+
 describe('recordSignupAttempt (AC-8)', () => {
   it('allowed and limited', async () => {
-    rpc.mockResolvedValueOnce({ data: { status: 'allowed' }, error: null })
-    await expect(recordSignupAttempt()).resolves.toEqual({ status: 'allowed' })
+    rpc.mockResolvedValueOnce({ data: { status: 'allowed', event_id: 42 }, error: null })
+    await expect(recordSignupAttempt()).resolves.toEqual({ status: 'allowed', eventId: 42 })
     expect(rpc).toHaveBeenCalledWith('record_signup_attempt', { p_source_hash: sha('local') })
 
     rpc.mockResolvedValueOnce({ data: { status: 'limited', retry_after_seconds: 1200 }, error: null })

@@ -70,3 +70,8 @@ it('AC-23: the privacy notice is linked before signing up', () => {
   expect(screen.getByRole('link', { name: 'Datenschutzhinweisen' })).toHaveAttribute('href', '/privacy')
   expect(screen.getByLabelText('Passwort')).toHaveAttribute('autocomplete', 'new-password')
 })
+
+it('BUG-2 (SEC-05): a submit before hydration is a POST, the fields never land in the URL', () => {
+  const form = screen.getByRole('button', { name: 'Konto anlegen' }).closest('form')
+  expect(form).toHaveAttribute('method', 'post')
+})
