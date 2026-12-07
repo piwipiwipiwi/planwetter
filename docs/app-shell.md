@@ -16,12 +16,16 @@ Es gibt keine Navigation, nur Routen.
 
 | Bereich | Was der Nutzer dort tut | Sichtbar für | Zuständiges Feature |
 |---|---|---|---|
-| Anmelden / Registrieren | Konto anlegen, sich anmelden | Abgemeldete | PROJ-1 |
-| Übersicht (geschützt) | Ort, Vorhersage, Grenzwerte und Ampel auf einer Seite | Angemeldete | Rahmen: PROJ-1 · Ort & Wetter: PROJ-2 · Grenzwerte & Ampel: PROJ-3 |
+| Anmelden / Registrieren (`/login`, `/signup`) | Konto anlegen, sich anmelden | Abgemeldete | PROJ-1 |
+| Übersicht, geschützt (`/dashboard`) | Ort, Vorhersage, Grenzwerte und Ampel auf einer Seite | Angemeldete | Rahmen: PROJ-1 · Ort & Wetter: PROJ-2 · Grenzwerte & Ampel: PROJ-3 |
+| Datenschutz (`/privacy`) | Datenschutzhinweise lesen | alle, auch ohne Anmeldung | PROJ-1 |
+
+`/` hat keinen eigenen Inhalt und leitet je nach Anmeldestatus zur Übersicht oder zur Anmeldung weiter.
 
 ## Layout-Bereiche
 
-- **Kopfzeile:** links der Name „PlanWetter“, rechts die E-Mail des Nutzers und „Abmelden“. Es gibt keine Seitenleiste.
+- **Kopfzeile (nur angemeldet):** links der Name „PlanWetter“, rechts ein Konto-Menü mit der E-Mail des Nutzers als Auslöser und dem Eintrag „Konto löschen“, daneben der Button „Abmelden“. Es gibt keine Seitenleiste.
+- **Fußzeile (alle Seiten):** Link „Datenschutz“.
 - **Inhalt:** eine Spalte mit begrenzter Breite. Darin stehen Abschnitte als Karten: Ort & Vorhersage (PROJ-2), Grenzwerte und Bewertung (PROJ-3).
 - **Mobil:** Die Karten stehen untereinander, die Kopfzeile bleibt einzeilig. Ein Burger-Menü ist nicht nötig.
 
@@ -35,18 +39,21 @@ Es gibt keine Navigation, nur Routen.
 
 ## Anmeldestatus
 
-- **Abgemeldet:** nur die Seiten zum Anmelden und Registrieren. Geschützte Routen leiten zur Anmeldung um.
-- **Angemeldet:** die Übersicht. Die Anmeldeseiten leiten zur Übersicht weiter.
+- **Abgemeldet:** die Seiten zum Anmelden und Registrieren sowie die Datenschutzhinweise. Geschützte Routen leiten zur Anmeldung um.
+- **Angemeldet:** die Übersicht und die Datenschutzhinweise. Die Anmeldeseiten leiten zur Übersicht weiter.
 - **Rollen:** keine.
+- **Hinweise nach Weiterleitung:** Auf `/login` erscheint ein Toast für „abgemeldet“, „Sitzung abgelaufen“ oder „Konto gelöscht“.
+- **Regel für PROJ-2 und PROJ-3:** Jede Seite und jede Server Action mit Nutzerdaten prüft die Anmeldung verbindlich über `requireUser()` (`src/features/auth/session.ts`). Die Weiterleitung im Proxy allein reicht nicht.
 
 ## Shell-Komponenten
 
-Die Dateipfade legt `/architecture` für PROJ-1 fest und trägt sie hier ein.
-
 | Komponente | Datei | Zweck |
 |---|---|---|
-| Kopfzeile (App-Header) | _wird in `/architecture` PROJ-1 festgelegt_ | App-Name, Nutzer-E-Mail, Abmelden |
-| Geschütztes Layout | _wird in `/architecture` PROJ-1 festgelegt_ | Rahmen und Zugriffsschutz für die Übersicht |
+| Root-Layout | `src/app/layout.tsx` | Sprache, Schrift, Hell- und Dunkelmodus, Toaster, Fußzeile mit Link „Datenschutz“ |
+| Kopfzeile (App-Header) | `src/features/auth/components/AppHeader.tsx` | App-Name, Konto-Menü (E-Mail, „Konto löschen“), Abmelden |
+| Geschütztes Layout | `src/app/(app)/layout.tsx` | Rahmen und verbindlicher Zugriffsschutz (`requireUser()`) für alle geschützten Seiten |
+| Weiterleitungen und Sitzung | `src/proxy.ts` | Sitzung auffrischen, Weiterleitungen je Anmeldestatus |
+| Fehlerseite | `src/app/error.tsx` | Sichere Meldung bei unerwarteten Fehlern |
 
 ---
 

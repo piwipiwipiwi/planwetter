@@ -10,7 +10,8 @@
 
 | Entität | Was sie darstellt | Gehört / sichtbar für | Eingeführt von |
 |---|---|---|---|
-| profiles | Profil eines Kontos, entsteht automatisch bei der Registrierung | nur der Nutzer selbst (RLS) | PROJ-1 |
+| profiles | Profil eines Kontos, entsteht automatisch bei der Registrierung. Enthält nur die Konto-Verknüpfung und den Registrierungszeitpunkt. | nur der Nutzer selbst, nur lesend (RLS) | PROJ-1 |
+| auth_throttle_events, auth_throttle_locks | Zähler des Anmeldeschutzes: Fehlversuche und Sperren pro gehashter E-Mail-Adresse bzw. Quelle, per Cron-Job nach höchstens 20 Minuten (Login) bzw. 65 Minuten (Registrierung) gelöscht. Kein Nutzerbezug per Fremdschlüssel. | niemand außer dem Server (RLS ohne Policies, nur Service-Role) | PROJ-1 |
 | saved_locations | Der gespeicherte Ort des Nutzers: Name, Region bzw. Land und Koordinaten aus der Ortssuche | nur der Nutzer selbst (RLS) | PROJ-2 |
 | weather_thresholds | Persönliche Grenzwerte für Temperatur (min/max), Niederschlag (Wahrscheinlichkeit/Menge) und Wind, jeweils mit einer Grenze für „beachtenswert“ (Gelb) und „kritisch“ (Rot). Die genauen Regeln legt `/write-spec` PROJ-3 fest. | nur der Nutzer selbst (RLS) | PROJ-3 |
 | weather_checks | Die zuletzt gespeicherte Wetterprüfung: Zeitpunkt, Quelle, die bewerteten Vorhersagewerte, Ampelfarbe und Gründe | nur der Nutzer selbst (RLS) | PROJ-3 |
@@ -23,6 +24,7 @@
 - Ein Profil hat **höchstens einen** Satz Grenzwerte.
 - Ein Profil hat **höchstens eine** letzte Wetterprüfung. Eine neue Prüfung ersetzt die alte. Die Prüfung hält Ortsname und Werte als Momentaufnahme fest, damit sie nachvollziehbar bleibt, auch wenn Ort oder Grenzwerte sich später ändern.
 - Jede nutzerbezogene Tabelle ist an den Eigentümer gebunden und per RLS auf ihn beschränkt.
+- **Löschweitergabe (Muster aus PROJ-1):** `profiles` hängt am Auth-Konto und wird mit ihm gelöscht. PROJ-2 und PROJ-3 hängen ihre Tabellen genauso an das Konto bzw. Profil, damit „Konto löschen“ alle Nutzerdaten in einem Schritt entfernt (Spec PROJ-1 AC-22, Vorgabe aus `/dsgvo`).
 
 ## Diagramm
 
@@ -32,6 +34,8 @@ auth.users
         ├─ saved_locations     (0..1)
         ├─ weather_thresholds  (0..1)
         └─ weather_checks      (0..1, Momentaufnahme von Ort, Werten, Grenzwerten, Ergebnis)
+
+auth_throttle_events / auth_throttle_locks  (ohne Fremdschlüssel, nur Hashes, max. 65 Minuten)
 ```
 
 ---

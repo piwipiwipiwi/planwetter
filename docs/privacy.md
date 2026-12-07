@@ -12,7 +12,7 @@
 **Datenschutz-Haltung:** lean (siehe `docs/PRD.md` → Rahmenbedingungen)
 **Verantwortlicher:** Studentisches Praxisprojekt. Der Verantwortliche wird benannt, bevor die App mit echten Nutzern betrieben wird.
 **Betrieb:** nur lokal (`npm run dev`), kein öffentliches Deployment, nur Testkonten von Entwickler und Prüfer
-**Zuletzt geprüft:** 2026-12-07 (`/dsgvo PROJ-1`)
+**Zuletzt geprüft:** 2026-12-07 (`/dsgvo PROJ-1`, ergänzt durch `/architecture PROJ-1`)
 
 ---
 
@@ -21,7 +21,7 @@
 | Zweck | Daten | Von wem | Rechtsgrundlage | Speicherdauer | Beteiligte Dienste |
 |---|---|---|---|---|---|
 | Benutzerkonten betreiben (PROJ-1) | E-Mail-Adresse, Passwort-Hash, Zeitpunkt der Registrierung und der Anmeldungen, Profil (Konto-Verknüpfung, Registrierungszeitpunkt), Sitzungs-Cookie | Registrierte Nutzer | Art. 6 Abs. 1 lit. b DSGVO (Vertrag: ohne Konto gibt es keinen geschützten Bereich). Das Sitzungs-Cookie ist unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG), deshalb ist keine Einwilligung nötig. | Bis zur Löschung des Kontos | Supabase (EU) |
-| Login und Registrierung vor Missbrauch schützen (PROJ-1) | IP-Adresse beziehungsweise Quelle, Zähler für Fehlversuche pro E-Mail-Adresse, Signale der Bot-Prüfung (Browser- und Geräteeigenschaften) | Besucher der Anmelde- und Registrierungsseite | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Schutz der Konten vor automatisiertem Raten und Massenregistrierung) | Zähler: höchstens für die Dauer des Zeitfensters (15 Minuten beim Login, 1 Stunde bei der Registrierung). Auth-Protokolle bei Supabase: **noch nicht ermittelt**. | Supabase (EU); Anbieter der Bot-Prüfung (**wird in `/architecture` festgelegt**) |
+| Login und Registrierung vor Missbrauch schützen (PROJ-1) | SHA-256-Hash der E-Mail-Adresse und der Quelle (IP) in den Zählern, IP-Adresse in den Auth-Protokollen von Supabase, Signale der Bot-Prüfung (IP-Adresse, Browser- und Geräteeigenschaften) | Besucher der Anmelde- und Registrierungsseite | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Schutz der Konten vor automatisiertem Raten und Massenregistrierung) | Zähler: automatisch gelöscht per Cron-Job alle 5 Minuten, Login-Zähler nach höchstens 20 Minuten, Registrierungs-Zähler nach höchstens 65 Minuten. API- und Auth-Protokolle bei Supabase: 1 Tag (Free Plan). Auth-Audit-Logs werden nicht in die Datenbank geschrieben (Einstellung aus). Turnstile: Speicherdauer bei Cloudflare nicht ermittelt. | Supabase (EU); Cloudflare Turnstile (US) |
 
 ## Besondere Kategorien von Daten
 
@@ -32,7 +32,7 @@
 | Dienst | Was er verarbeitet | Region | AVV abgeschlossen | Außerhalb der angemessenen Länder? |
 |---|---|---|---|---|
 | Supabase | Konten, Profile, Auth-Protokolle (inkl. IP-Adressen), alle App-Daten | eu-central-1 (Frankfurt), bestätigt am 2026-12-07 | ☐ (im Supabase-Dashboard abschließen) | US-Unternehmen, Hosting in der EU |
-| Bot-Prüfung (Anbieter offen) | IP-Adresse, Browser- und Geräteeigenschaften bei der Registrierung | noch nicht ermittelt | ☐ | noch nicht ermittelt (die üblichen Anbieter sind US-Unternehmen) |
+| Cloudflare Turnstile (Bot-Prüfung) | IP-Adresse, Browser- und Geräteeigenschaften bei Registrierung und Anmeldung. Das Widget lädt im Browser von Cloudflare. Das Token prüft Supabase serverseitig bei Cloudflare, die App selbst ruft Cloudflare nicht auf. | globales Netz von Cloudflare (US-Unternehmen) | ☐ (nicht geprüft) | ja, möglich (US-Unternehmen). Ob Cloudflare nach dem EU-US Data Privacy Framework zertifiziert ist, wurde nicht geprüft. |
 
 Es gibt kein Hosting, kein Analytics und kein Fehler-Tracking. Kontodaten werden außerhalb der App nicht weiterverarbeitet, also nicht exportiert und an kein Support-Tool gegeben (bestätigt am 2026-12-07).
 
@@ -51,15 +51,17 @@ Es gibt kein Hosting, kein Analytics und kein Fehler-Tracking. Kontodaten werden
 ## Offene Punkte
 
 - [ ] AVV mit Supabase im Dashboard abschließen
-- [ ] Anbieter der Bot-Prüfung in `/architecture` PROJ-1 festlegen, dann Region, AVV und Drittlandtransfer hier eintragen
-- [ ] Muss das Login-Limit pro E-Mail-Adresse in einem eigenen Speicher gezählt werden, käme ein weiterer Auftragsverarbeiter hinzu. Das klärt `/architecture`, danach Eintrag hier.
-- [ ] Speicherdauer der Supabase-Auth-Protokolle (IP-Adressen) und der Backups in `/architecture` PROJ-1 ermitteln und hier eintragen, falls sie über die Kontolöschung hinaus bestehen. Die Fristen gehören auch in die Datenschutzhinweise (PROJ-1 AC-23).
+- [x] Anbieter der Bot-Prüfung festgelegt: Cloudflare Turnstile (`/architecture` PROJ-1, 2026-12-07)
+- [ ] Cloudflare: DPA und DPF-Zertifizierung prüfen, bevor echte Nutzer dazukommen
+- [x] Kein zusätzlicher Speicher für die Zähler: Sie liegen in der Supabase-Datenbank (Frankfurt), nur als Hash. Ein Cron-Job löscht sie alle 5 Minuten: Login-Zähler nach höchstens 20 Minuten, Registrierungs-Zähler nach höchstens 65 Minuten, auch ohne weitere Anfragen. Kein neuer Auftragsverarbeiter.
+- [x] Speicherdauer ermittelt (Supabase-Doku, 2026-12-07): Im Free Plan gibt es keine abrufbaren Datenbank-Backups. API- und Auth-Protokolle werden 1 Tag aufbewahrt. Das Schreiben der Audit-Logs in die Datenbank wird abgeschaltet. Die Fristen stehen in den Datenschutzhinweisen (PROJ-1 AC-23).
+- [ ] Ob Supabase intern weitere Kopien über diese Fristen hinaus hält, sagt die Doku nicht. Vor Betrieb mit echten Nutzern bei Supabase erfragen.
 - [ ] PROJ-2 und PROJ-3 bekommen bei `/write-spec` je ein Akzeptanzkriterium, das prüft, ob ihre gespeicherten Nutzerdaten (Ort, Grenzwerte, letzte Prüfung) mit dem Konto gelöscht werden (Vorgabe aus `/dsgvo PROJ-1`, 2026-12-07)
 - [ ] Verantwortlichen und Kontaktweg benennen, bevor echte Nutzer dazukommen
 
 ## Für einen Anwalt / Datenschutzbeauftragten
 
-- **Bot-Prüfung ohne Einwilligung?** Die Registrierung soll durch einen CAPTCHA-Dienst geschützt werden, etwa Cloudflare Turnstile oder hCaptcha (beides US-Anbieter). Der Dienst liest Browser- und Geräteeigenschaften aus. Reicht dafür das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO), und gilt der Zugriff als „unbedingt erforderlich“ im Sinne von § 25 Abs. 2 Nr. 2 TDDDG? Oder braucht es vorher eine Einwilligung? Hintergrund: Es gibt nur Testkonten und kein öffentliches Deployment. Relevant wird die Frage, sobald die App öffentlich betrieben wird.
+- **Bot-Prüfung ohne Einwilligung?** Registrierung und Anmeldung werden durch Cloudflare Turnstile geschützt (US-Anbieter). Der Dienst liest Browser- und Geräteeigenschaften aus. Reicht dafür das berechtigte Interesse (Art. 6 Abs. 1 lit. f DSGVO), und gilt der Zugriff als „unbedingt erforderlich“ im Sinne von § 25 Abs. 2 Nr. 2 TDDDG? Oder braucht es vorher eine Einwilligung? Hintergrund: Es gibt nur Testkonten und kein öffentliches Deployment. Relevant wird die Frage, sobald die App öffentlich betrieben wird.
 
 ---
 
