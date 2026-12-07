@@ -11,7 +11,8 @@
 
 ## Ebene 1 — Einrichtung
 
-- [ ] T1  Pakete und Grundgerüst: `@marsidev/react-turnstile` installieren, Supabase-CLI (`supabase`) als Entwicklungsabhängigkeit, `supabase init`, Variablennamen mit Platzhalterwerten (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) im Beispiel-Env  · files: package.json, package-lock.json, .env.local.example, supabase/config.toml  · → AC-7, AC-8, AC-11, AC-22
+- [x] T1  Pakete und Grundgerüst: `@marsidev/react-turnstile` installieren, Supabase-CLI (`supabase`) als Entwicklungsabhängigkeit, `supabase init`, Variablennamen mit Platzhalterwerten (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) im Beispiel-Env  · files: package.json, package-lock.json, .env.local.example, supabase/config.toml  · → AC-7, AC-8, AC-11, AC-22
+  - Hinweis `/build`: Die CLI 3.5 legt `supabase/config.jsonc` statt `config.toml` an (lokaler Spiegel: Passwortlänge 8, Turnstile). Das Beispiel-Env sperrt die Projekt-Leitplanke auch für Schreibzugriffe; die zwei Zeilen trägt der Nutzer ein.
 - [ ] U1 [user]  Supabase-Auth: E-Mail-Bestätigung aus, neue Registrierungen erlaubt, Passwort-Mindestlänge 8 ohne Zeichenklassen-Pflicht  · where: Supabase → Authentication → Sign In / Providers → Email („Confirm email“ aus) und „Allow new users to sign up“ an  · → AC-1, AC-3
 - [ ] U2 [user]  Turnstile-Widget anlegen, Site-Key privat in `.env.local` als `NEXT_PUBLIC_TURNSTILE_SITE_KEY` eintragen  · where: Cloudflare-Dashboard → Turnstile → Add widget (Hostname `localhost`, Modus „Managed“)  · → AC-7
 - [ ] U3 [user]  CAPTCHA einschalten (Anbieter Cloudflare Turnstile, Secret aus dem Widget nur hier eintragen); Prüfung gegen geleakte Passwörter bleibt aus  · where: Supabase → Authentication → Attack Protection → Enable Captcha  · → AC-7, AC-11
