@@ -353,5 +353,18 @@ Projektweite Entscheidungen: ADR-001 (ein Supabase-Projekt). Eine neue ADR ist n
 
 ## Open Questions
 
-- [ ] `/build`: Gezielt prüfen, welchen Wert `x-forwarded-for` bzw. `x-real-ip` unter `next dev` und `next start` liefert. Kann der Client ihn frei setzen, wird der Schlüssel für die Quelle der vom Server gesetzte letzte Eintrag. Gibt es keinen vertrauenswürdigen Eintrag, ist er der feste Wert `local`. Das Ergebnis kommt in dieses Design.
+- [x] `/build`: Gezielt prüfen, welchen Wert `x-forwarded-for` bzw. `x-real-ip` unter `next dev` und `next start` liefert. Kann der Client ihn frei setzen, wird der Schlüssel für die Quelle der vom Server gesetzte letzte Eintrag. Gibt es keinen vertrauenswürdigen Eintrag, ist er der feste Wert `local`. Das Ergebnis kommt in dieses Design. → Geklärt: Der Client kann den Wert frei setzen, die Quelle ist `local` (siehe Umsetzungsnotizen, 2026-12-07)
 - [ ] Hält Supabase im Free Plan interne Kopien (Backups, Logs) über die dokumentierten Fristen hinaus? Das sagt die Doku nicht. Es steht als offener Punkt in `docs/privacy.md` und betrifft den Text in AC-23.
+
+## Umsetzungsnotizen (`/build`, 2026-12-07)
+
+- **Quelle für den Anmeldeschutz ist der feste Wert `local`.** Next.js setzt `x-forwarded-for` nur, wenn der Client keinen Wert mitschickt (`req.headers['x-forwarded-for'] ??= socket.remoteAddress` in `base-server.js`). Einen mitgeschickten Wert übernimmt es unverändert, ohne vertrauenswürdigen letzten Eintrag. Ohne Proxy davor ist der Kopf also frei fälschbar. AC-12 gilt damit für alle Anfragen über diese lokale Instanz gemeinsam. Das reicht für den lokalen Betrieb ohne Deployment. Bei einem echten Deployment hinter einem vertrauenswürdigen Proxy wird die Quelle aus dessen Kopf bestimmt (`throttle.data.ts` → `SOURCE_KEY`). Der Text der Datenschutzhinweise nennt weiter „E-Mail-Adresse und Quelle“, damit er dann nicht nachgezogen werden muss. Er beschreibt eher mehr als heute gespeichert wird.
+- **Supabase-Konfiguration heißt `supabase/config.jsonc`** statt `config.toml`: Die installierte Supabase-CLI legt bei `supabase init` dieses Format an. Inhaltlich gleich. `supabase config push` wird nicht verwendet, die Dashboard-Einstellungen bleiben Nutzer-Aufgaben (U1 bis U7).
+- **SQL nur gegen PGlite geprüft.** Die Migrationen wurden lokal mit PGlite ausgeführt (Tabellen, RLS, Funktionen, Rechte). Gegen das gehostete Projekt laufen sie erst mit U8. `pg_cron` gibt es in PGlite nicht, die Jobs prüft erst `/qa` am gehosteten Projekt.
+- **Ebene 4 und die Oberfläche sind gegen Test-Doubles getestet.** Echte Aufrufe an Supabase und Turnstile sind erst nach U2, U3, U6 und U8 möglich. Sie gehören in `/qa`.
+- **Beispiel-Env nicht bearbeitet.** Ein Hook blockiert jeden Zugriff auf Env-Dateien, auch auf `.env.local.example`. Die Variablennamen `NEXT_PUBLIC_TURNSTILE_SITE_KEY` und `SUPABASE_SERVICE_ROLE_KEY` stehen deshalb im README und in der Übergabe. Der Nutzer trägt sie mit Platzhalterwerten in die Beispieldatei ein.
+- **Sperrmeldung immer mit „Minuten“**, auch bei einer Restminute, wörtlich nach AC-11.
+- **Abmelden mit Rückfall:** Schlägt das globale Abmelden bei Supabase fehl, löscht die App trotzdem die Sitzungs-Cookies im eigenen Browser und leitet mit dem Hinweis weiter. Die anderen Sitzungen enden dann spätestens mit dem Ablauf des Zugriffstokens (EC-4).
+- **Button der Registrierung heißt „Konto anlegen“** wie im Komponentenbaum, die Überschrift „Registrieren“.
+- **[P]-Aufgaben inline und nacheinander gebaut**, nicht als parallele Sub-Agenten. Die Aufgaben einer Ebene waren klein und teilten Typen aus `auth.rules.ts`. Eine Gegenprobe (Code absichtlich kaputt, Test wird rot) gibt es für jede Testdatei.
+
