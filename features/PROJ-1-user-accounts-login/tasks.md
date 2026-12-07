@@ -46,9 +46,9 @@
 
 ## Ebene 6 — Seiten und Verdrahtung
 
-- [ ] T12 [P]  Seiten `/login` und `/signup`, Hinweis-Toasts (`signed-out`, `session-expired`, `account-deleted`)  · files: src/app/(public)/login/page.tsx, src/app/(public)/signup/page.tsx, src/features/auth/components/AuthNotice.tsx  · → AC-1, AC-9, AC-14, AC-17, AC-18, AC-22
-- [ ] T13 [P]  Geschütztes Layout mit `requireUser()`, Kopfzeile und Zurück-Schutz; Übersicht mit Willkommenskarte; Startseite `/` mit Weiterleitung  · files: src/app/(app)/layout.tsx, src/app/(app)/dashboard/page.tsx, src/app/page.tsx  · → AC-13, AC-15, AC-17, AC-19, EC-4
-- [ ] T14 [P]  README: Einrichtung für Prüfer (Variablennamen, eigener Turnstile-Schlüssel oder Cloudflare-Testschlüssel, Migrationen übertragen), kein Schlüssel im Repo  · files: README.md  · → AC-7
+- [x] T12 [P]  Seiten `/login` und `/signup`, Hinweis-Toasts (`signed-out`, `session-expired`, `account-deleted`)  · files: src/app/(public)/login/page.tsx, src/app/(public)/signup/page.tsx, src/features/auth/components/AuthNotice.tsx  · → AC-1, AC-9, AC-14, AC-17, AC-18, AC-22
+- [x] T13 [P]  Geschütztes Layout mit `requireUser()`, Kopfzeile und Zurück-Schutz; Übersicht mit Willkommenskarte; Startseite `/` mit Weiterleitung  · files: src/app/(app)/layout.tsx, src/app/(app)/dashboard/page.tsx, src/app/page.tsx  · → AC-13, AC-15, AC-17, AC-19, EC-4
+- [x] T14 [P]  README: Einrichtung für Prüfer (Variablennamen, eigener Turnstile-Schlüssel oder Cloudflare-Testschlüssel, Migrationen übertragen), kein Schlüssel im Repo  · files: README.md  · → AC-7
 
 ## AC-Abdeckung
 

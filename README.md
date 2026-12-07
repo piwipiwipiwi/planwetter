@@ -1,3 +1,28 @@
+# PlanWetter
+
+Persönlicher Wetter-Risikoplaner: Die App vergleicht die Vorhersage für deinen Ort mit deinen eigenen Grenzwerten und zeigt eine begründete Ampel (Grün, Gelb, Rot). Praxisprojekt, läuft lokal, kein öffentliches Deployment. Produktbeschreibung: `docs/PRD.md`, Feature-Stand: `features/INDEX.md`.
+
+## Einrichtung für Prüfer
+
+Im Repository steht **kein einziger echter Schlüssel**. Die Werte trägst du selbst lokal ein.
+
+1. **Abhängigkeiten:** `npm install`
+2. **Supabase-Projekt:** ein eigenes Free-Projekt in der Region `eu-central-1` (Frankfurt) anlegen.
+3. **Umgebungsvariablen:** `.env.local.example` nach `.env.local` kopieren und die Platzhalter ersetzen:
+   - `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_ANON_KEY` – Supabase-Dashboard → Project Settings → API
+   - `SUPABASE_SERVICE_ROLE_KEY` – gleiche Seite, geheimer Schlüssel. Nur serverseitig, niemals mit `NEXT_PUBLIC_` versehen, niemals committen.
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY` – der öffentliche Site-Key der Bot-Prüfung (siehe Schritt 5)
+4. **Migrationen übertragen:** `npx supabase login`, `npx supabase link --project-ref <dein-projekt>` und `npx supabase db push`. Das legt die Profile, den Anmeldeschutz und die Aufräum-Jobs an.
+5. **Bot-Prüfung (Cloudflare Turnstile):**
+   - *Eigener Schlüssel:* Im Cloudflare-Dashboard → Turnstile ein Widget für `localhost` anlegen. Den Site-Key in `.env.local`, den Secret-Key **nur** im Supabase-Dashboard → Authentication → Attack Protection → CAPTCHA (Anbieter Turnstile) eintragen.
+   - *Ohne Cloudflare-Konto:* die öffentlichen Testschlüssel von Cloudflare verwenden – Site-Key `1x00000000000000000000AA` (besteht immer) und dazu im Supabase-Dashboard den Test-Secret `1x0000000000000000000000000000000AA`. Mit dem Site-Key `2x00000000000000000000AB` lässt sich eine fehlschlagende Prüfung vorführen.
+6. **Supabase-Einstellungen** (Dashboard → Authentication): E-Mail-Bestätigung aus, Mindestlänge des Passworts 8. Die vollständige Liste steht in `features/PROJ-1-user-accounts-login/tasks.md` (Aufgaben U1–U8).
+7. **Starten:** `npm run dev` → http://localhost:3000
+
+Prüfbefehle: `npm test` (Unit- und Komponententests), `npm run check` (Lint, Typen, Struktur, Tests, Build).
+
+---
+
 # AI Engineering Kit
 
 > A spec-driven workflow for [Claude Code](https://docs.anthropic.com/en/docs/claude-code): turn an idea into a production-ready web app, one feature at a time — Requirements → Architecture → Tasks → Build → QA → Deploy.
