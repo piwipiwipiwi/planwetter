@@ -25,7 +25,7 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
-| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und ab; nur Angemeldete erreichen den geschützten Bereich, ihr Profil ist durch RLS geschützt. | Architected | [PROJ-1-user-accounts-login](PROJ-1-user-accounts-login/) | 2026-12-06 |
+| PROJ-1 | Benutzerkonto & Login | Nutzer registrieren sich mit E-Mail und Passwort, melden sich an und ab; nur Angemeldete erreichen den geschützten Bereich, ihr Profil ist durch RLS geschützt. | Tasked | [PROJ-1-user-accounts-login](PROJ-1-user-accounts-login/) | 2026-12-06 |
 | PROJ-2 | Ort & Wetterabruf | Nutzer suchen und speichern ihren Ort; die App ruft dafür die Open-Meteo-Vorhersage für bis zu drei Tage ab und zeigt sie mit Quelle, Abrufzeit sowie Lade-, Leer- und Fehlerzuständen. | Roadmap | — | 2026-12-06 |
 | PROJ-3 | Persönliche Wetterbewertung | Nutzer legen Grenzwerte für Temperatur, Niederschlag und Wind fest; die App bewertet die Vorhersage als Grün, Gelb oder Rot, begründet das Ergebnis und speichert die letzte Prüfung. | Roadmap | — | 2026-12-06 |
 
