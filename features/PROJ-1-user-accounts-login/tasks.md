@@ -39,10 +39,10 @@
 
 ## Ebene 5 — Oberflächen-Bausteine
 
-- [ ] T8 [P]  Root-Layout (`lang="de"`, Inter, Hell- und Dunkelmodus nach Systemeinstellung, Toaster, Fußzeile mit Link „Datenschutz“), Design-Tokens, Fehlerseite ohne technische Details  · files: src/app/layout.tsx, src/app/globals.css, src/app/error.tsx  · → AC-19, AC-23
-- [ ] T9 [P]  Passwortfeld mit Augen-Symbol, Anmelde- und Registrierungsformular (Turnstile, Ladezustand, Widget-Reset nach jedem Absenden; bei Ablehnung durch den Server bleibt die E-Mail-Adresse, nur das Passwort wird geleert), mit Komponententests  · files: src/features/auth/components/PasswordInput.tsx, src/features/auth/components/LoginForm.tsx, src/features/auth/components/SignupForm.tsx, src/features/auth/components/LoginForm.test.tsx, src/features/auth/components/SignupForm.test.tsx  · → AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-1, EC-2
-- [ ] T10 [P]  Kopfzeile mit Konto-Menü (E-Mail, „Konto löschen“) und „Abmelden“, Bestätigungsdialog zur Kontolöschung, Neuladen bei Zurück-Taste, mit Test  · files: src/features/auth/components/AppHeader.tsx, src/features/auth/components/DeleteAccountDialog.tsx, src/features/auth/components/BfcacheGuard.tsx, src/features/auth/components/DeleteAccountDialog.test.tsx  · → AC-17, AC-19, AC-22, EC-6
-- [ ] T11 [P]  Datenschutzhinweise nach der Vorlage im Design und Seite `/privacy`  · files: src/features/privacy/PrivacyNotice.tsx, src/app/privacy/page.tsx  · → AC-23
+- [x] T8 [P]  Root-Layout (`lang="de"`, Inter, Hell- und Dunkelmodus nach Systemeinstellung, Toaster, Fußzeile mit Link „Datenschutz“), Design-Tokens, Fehlerseite ohne technische Details  · files: src/app/layout.tsx, src/app/globals.css, src/app/error.tsx  · → AC-19, AC-23
+- [x] T9 [P]  Passwortfeld mit Augen-Symbol, Anmelde- und Registrierungsformular (Turnstile, Ladezustand, Widget-Reset nach jedem Absenden; bei Ablehnung durch den Server bleibt die E-Mail-Adresse, nur das Passwort wird geleert), mit Komponententests  · files: src/features/auth/components/PasswordInput.tsx, src/features/auth/components/LoginForm.tsx, src/features/auth/components/SignupForm.tsx, src/features/auth/components/LoginForm.test.tsx, src/features/auth/components/SignupForm.test.tsx  · → AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-1, EC-2
+- [x] T10 [P]  Kopfzeile mit Konto-Menü (E-Mail, „Konto löschen“) und „Abmelden“, Bestätigungsdialog zur Kontolöschung, Neuladen bei Zurück-Taste, mit Test  · files: src/features/auth/components/AppHeader.tsx, src/features/auth/components/DeleteAccountDialog.tsx, src/features/auth/components/BfcacheGuard.tsx, src/features/auth/components/DeleteAccountDialog.test.tsx  · → AC-17, AC-19, AC-22, EC-6
+- [x] T11 [P]  Datenschutzhinweise nach der Vorlage im Design und Seite `/privacy`  · files: src/features/privacy/PrivacyNotice.tsx, src/app/privacy/page.tsx  · → AC-23
 
 ## Ebene 6 — Seiten und Verdrahtung
 
