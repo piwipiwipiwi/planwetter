@@ -29,9 +29,9 @@
 
 ## Ebene 3 — Server-Bausteine
 
-- [ ] T4 [P]  Prüfregeln (E-Mail, Passwort 8 bis 72, Token), Normalisierung, Abbildung der Fehler auf die festen Meldungen (inkl. „Plätze belegt“ → „Bitte versuche es gleich erneut.“, „Sperre aktiv“ → Restminuten), Aufrunden der Restminuten, mit Unit-Tests  · files: src/features/auth/auth.schema.ts, src/features/auth/auth.rules.ts, src/features/auth/auth.schema.test.ts, src/features/auth/auth.rules.test.ts  · → AC-3, AC-4, AC-6, AC-7, AC-8, AC-10, AC-11, AC-12, EC-1
-- [ ] T5 [P]  Admin-Client (server-only), Zählerzugriff (SHA-256-Schlüssel, Bestimmung der Quelle, Aufruf der Datenbankfunktionen) und Kontolöschung über die Admin-Schnittstelle, mit Tests  · files: src/lib/supabase/admin.ts, src/features/auth/throttle.data.ts, src/features/auth/throttle.data.test.ts, src/features/auth/account.data.ts, src/features/auth/account.data.test.ts  · → AC-8, AC-11, AC-12, AC-22
-- [ ] T6 [P]  Proxy (Sitzung auffrischen, Weiterleitungen, kein Zwischenspeichern geschützter Seiten, Hinweis „Sitzung abgelaufen“) und `requireUser()`, mit Tests  · files: src/proxy.ts, src/features/auth/session.ts, src/features/auth/session.test.ts  · → AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, EC-4
+- [x] T4 [P]  Prüfregeln (E-Mail, Passwort 8 bis 72, Token), Normalisierung, Abbildung der Fehler auf die festen Meldungen (inkl. „Plätze belegt“ → „Bitte versuche es gleich erneut.“, „Sperre aktiv“ → Restminuten), Aufrunden der Restminuten, mit Unit-Tests  · files: src/features/auth/auth.schema.ts, src/features/auth/auth.rules.ts, src/features/auth/auth.schema.test.ts, src/features/auth/auth.rules.test.ts  · → AC-3, AC-4, AC-6, AC-7, AC-8, AC-10, AC-11, AC-12, EC-1
+- [x] T5 [P]  Admin-Client (server-only), Zählerzugriff (SHA-256-Schlüssel, Bestimmung der Quelle, Aufruf der Datenbankfunktionen) und Kontolöschung über die Admin-Schnittstelle, mit Tests  · files: src/lib/supabase/admin.ts, src/features/auth/throttle.data.ts, src/features/auth/throttle.data.test.ts, src/features/auth/account.data.ts, src/features/auth/account.data.test.ts  · → AC-8, AC-11, AC-12, AC-22
+- [x] T6 [P]  Proxy (Sitzung auffrischen, Weiterleitungen, kein Zwischenspeichern geschützter Seiten, Hinweis „Sitzung abgelaufen“) und `requireUser()`, mit Tests  · files: src/proxy.ts, src/features/auth/session.ts, src/features/auth/session.test.ts  · → AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, EC-4
 
 ## Ebene 4 — Server Actions
 
