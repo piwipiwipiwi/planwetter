@@ -384,4 +384,4 @@ Behoben aus `qa-report.md`: BUG-1, BUG-2, BUG-4, BUG-5, BUG-6. Je Fehlerart ein 
   - dazu `Content-Security-Policy: frame-ancestors 'none'`.
 
   Eine vollständige CSP für Skripte und Styles ist nicht gesetzt. Sie bräuchte den Report-only-Rollout aus `docs/production/security-headers.md`. Lokal geprüft mit `curl -sI /login`: alle fünf Header vorhanden.
-- **Offen für den Nutzer:** Die beiden neuen Migrationen sind noch nicht im gehosteten Projekt. Erst nach `npx supabase db push` funktionieren Anmeldung und Registrierung dort.
+- **Migrationen übertragen (erledigt am 2026-12-08):** Beide neuen Migrationen sind per `npx supabase db push` im gehosteten Projekt, geprüft mit `npx supabase migration list --linked` (siehe `qa-report.md`).
