@@ -353,5 +353,35 @@ Projektweite Entscheidungen: ADR-001 (ein Supabase-Projekt). Eine neue ADR ist n
 
 ## Open Questions
 
-- [ ] `/build`: Gezielt prüfen, welchen Wert `x-forwarded-for` bzw. `x-real-ip` unter `next dev` und `next start` liefert. Kann der Client ihn frei setzen, wird der Schlüssel für die Quelle der vom Server gesetzte letzte Eintrag. Gibt es keinen vertrauenswürdigen Eintrag, ist er der feste Wert `local`. Das Ergebnis kommt in dieses Design.
+- [x] `/build`: Gezielt prüfen, welchen Wert `x-forwarded-for` bzw. `x-real-ip` unter `next dev` und `next start` liefert. Kann der Client ihn frei setzen, wird der Schlüssel für die Quelle der vom Server gesetzte letzte Eintrag. Gibt es keinen vertrauenswürdigen Eintrag, ist er der feste Wert `local`. Das Ergebnis kommt in dieses Design. → Geklärt: Der Client kann den Wert frei setzen, die Quelle ist `local` (siehe Umsetzungsnotizen, 2026-12-07)
 - [ ] Hält Supabase im Free Plan interne Kopien (Backups, Logs) über die dokumentierten Fristen hinaus? Das sagt die Doku nicht. Es steht als offener Punkt in `docs/privacy.md` und betrifft den Text in AC-23.
+
+## Umsetzungsnotizen (`/build`, 2026-12-07)
+
+- **Quelle für den Anmeldeschutz ist der feste Wert `local`.** Next.js setzt `x-forwarded-for` nur, wenn der Client keinen Wert mitschickt (`req.headers['x-forwarded-for'] ??= socket.remoteAddress` in `base-server.js`). Einen mitgeschickten Wert übernimmt es unverändert, ohne vertrauenswürdigen letzten Eintrag. Ohne Proxy davor ist der Kopf also frei fälschbar. AC-12 gilt damit für alle Anfragen über diese lokale Instanz gemeinsam. Das reicht für den lokalen Betrieb ohne Deployment. Bei einem echten Deployment hinter einem vertrauenswürdigen Proxy wird die Quelle aus dessen Kopf bestimmt (`throttle.data.ts` → `SOURCE_KEY`). Der Text der Datenschutzhinweise nennt weiter „E-Mail-Adresse und Quelle“, damit er dann nicht nachgezogen werden muss. Er beschreibt eher mehr als heute gespeichert wird.
+- **Supabase-Konfiguration heißt `supabase/config.jsonc`** statt `config.toml`: Die installierte Supabase-CLI legt bei `supabase init` dieses Format an. Inhaltlich gleich. `supabase config push` wird nicht verwendet, die Dashboard-Einstellungen bleiben Nutzer-Aufgaben (U1 bis U7).
+- **SQL nur gegen PGlite geprüft.** Die Migrationen wurden lokal mit PGlite ausgeführt (Tabellen, RLS, Funktionen, Rechte). Gegen das gehostete Projekt laufen sie erst mit U8. `pg_cron` gibt es in PGlite nicht, die Jobs prüft erst `/qa` am gehosteten Projekt.
+- **Ebene 4 und die Oberfläche sind gegen Test-Doubles getestet.** Echte Aufrufe an Supabase und Turnstile sind erst nach U2, U3, U6 und U8 möglich. Sie gehören in `/qa`.
+- **Beispiel-Env nicht bearbeitet.** Ein Hook blockiert jeden Zugriff auf Env-Dateien, auch auf `.env.local.example`. Die Variablennamen `NEXT_PUBLIC_TURNSTILE_SITE_KEY` und `SUPABASE_SERVICE_ROLE_KEY` stehen deshalb im README und in der Übergabe. Der Nutzer trägt sie mit Platzhalterwerten in die Beispieldatei ein.
+- **Sperrmeldung immer mit „Minuten“**, auch bei einer Restminute, wörtlich nach AC-11.
+- **Abmelden mit Rückfall:** Schlägt das globale Abmelden bei Supabase fehl, löscht die App trotzdem die Sitzungs-Cookies im eigenen Browser und leitet mit dem Hinweis weiter. Die anderen Sitzungen enden dann spätestens mit dem Ablauf des Zugriffstokens (EC-4).
+- **Button der Registrierung heißt „Konto anlegen“** wie im Komponentenbaum, die Überschrift „Registrieren“.
+- **[P]-Aufgaben inline und nacheinander gebaut**, nicht als parallele Sub-Agenten. Die Aufgaben einer Ebene waren klein und teilten Typen aus `auth.rules.ts`. Eine Gegenprobe (Code absichtlich kaputt, Test wird rot) gibt es für jede Testdatei.
+
+
+## Umsetzungsnotizen Bugfix (`/build`, 2026-12-07)
+
+Behoben aus `qa-report.md`: BUG-1, BUG-2, BUG-4, BUG-5, BUG-6. Je Fehlerart ein Test, zuerst rot gegen den alten Code, dann grün.
+
+- **BUG-1 – Tabellenrechte für `service_role`.** Die Umgehung von RLS ersetzt keine Tabellenrechte. Die erste Throttle-Migration ist schon im gehosteten Projekt, deshalb wird nach vorn korrigiert: `20261208090000_proj1_throttle_grants.sql` vergibt die Rechte auf beide Zählertabellen und die Sequenz. `src/lib/supabase/migrations.test.ts` prüft künftig jede Migration: Zu jedem `revoke all on table` gehört ein `grant` an eine Rolle.
+- **BUG-2 – Formulare senden vor der Hydrierung per POST.** Anmelde- und Registrierungsformular haben `method="post"`. So landen E-Mail und Passwort nie in der URL, auch wenn JavaScript noch nicht geladen ist. Das Abmeldeformular (`action={signOut}`) ist schon POST und überträgt keine Zugangsdaten.
+- **BUG-4 – keine Umleitungsschleife bei widerrufener Sitzung.** `getClaims()` prüft das Token nur lokal. Auf `/login` und `/signup` fragt der Proxy deshalb vor der Umleitung zum Dashboard den Auth-Server (`getUser()`). Lehnt der ab, löscht er die Cookies lokal (`signOut({ scope: 'local' })`) und zeigt die Seite. Diese zusätzliche Anfrage gibt es nur für angemeldete Aufrufe der beiden Auth-Seiten.
+- **BUG-5 – CAPTCHA-Fehlversuche verbrauchen kein Registrierungskontingent.** `record_signup_attempt` gibt jetzt die ID des gezählten Eintrags zurück. Antwortet Supabase mit `captcha_failed`, löscht `release_signup_attempt` genau diesen Eintrag wieder: Migration `20261208090100_proj1_signup_attempt_release.sql`. Gelöscht werden kann nur ein Registrierungseintrag, der jünger als eine Minute ist. Schlägt die Freigabe fehl, bleibt der Versuch gezählt. Das ist die sichere Richtung. Bei der Anmeldung war ein CAPTCHA-Fehler schon `not_counted`.
+  - **Restrisiko:** Die reservierten Anmelde-Slots unter dem gemeinsamen Schlüssel `local` bleiben bis zum Abschluss belegt. Parallele, nicht verifizierte Anfragen können deshalb kurz „gleich erneut“ auslösen, zählen aber nicht als Fehlversuch.
+  - **Bewusst beibehalten:** Der feste Quellschlüssel `local` bleibt, siehe Umsetzungsnotizen oben.
+- **BUG-6 – Sicherheits-Header.** `next.config.ts` setzt auf jeder Antwort:
+  - die Header aus `docs/stacks/framework-nextjs.md` (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Strict-Transport-Security);
+  - dazu `Content-Security-Policy: frame-ancestors 'none'`.
+
+  Eine vollständige CSP für Skripte und Styles ist nicht gesetzt. Sie bräuchte den Report-only-Rollout aus `docs/production/security-headers.md`. Lokal geprüft mit `curl -sI /login`: alle fünf Header vorhanden.
+- **Migrationen übertragen (erledigt am 2026-12-08):** Beide neuen Migrationen sind per `npx supabase db push` im gehosteten Projekt, geprüft mit `npx supabase migration list --linked` (siehe `qa-report.md`).

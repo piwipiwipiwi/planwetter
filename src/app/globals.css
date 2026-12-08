@@ -42,6 +42,20 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-primary-subtle: hsl(var(--primary-subtle));
+  --color-status-green: hsl(var(--status-green));
+  --color-status-green-bg: hsl(var(--status-green-bg));
+  --color-status-green-dot: hsl(var(--status-green-dot));
+  --color-status-yellow: hsl(var(--status-yellow));
+  --color-status-yellow-bg: hsl(var(--status-yellow-bg));
+  --color-status-yellow-dot: hsl(var(--status-yellow-dot));
+  --color-status-red: hsl(var(--status-red));
+  --color-status-red-bg: hsl(var(--status-red-bg));
+  --color-status-red-dot: hsl(var(--status-red-dot));
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -62,25 +76,25 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --background: 210 20% 98%;
+    --foreground: 222 25% 12%;
+    --card: 210 25% 99%;
+    --card-foreground: 222 25% 12%;
+    --popover: 210 25% 99%;
+    --popover-foreground: 222 25% 12%;
+    --primary: 213 55% 38%;
+    --primary-foreground: 210 20% 98%;
+    --secondary: 214 20% 93%;
+    --secondary-foreground: 222 25% 15%;
+    --muted: 214 18% 94%;
+    --muted-foreground: 215 14% 38%;
+    --accent: 213 45% 93%;
+    --accent-foreground: 213 55% 25%;
+    --destructive: 0 65% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
+    --border: 214 18% 87%;
+    --input: 214 18% 87%;
+    --ring: 213 55% 45%;
     --radius: 0.5rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
@@ -95,28 +109,40 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    /* PlanWetter: primary variants and traffic-light status tokens (docs/design-system.md) */
+    --primary-hover: 213 55% 33%;
+    --primary-subtle: 213 50% 95%;
+    --status-green: 145 55% 26%;
+    --status-green-bg: 145 45% 93%;
+    --status-green-dot: 145 55% 38%;
+    --status-yellow: 35 85% 26%;
+    --status-yellow-bg: 45 90% 92%;
+    --status-yellow-dot: 40 90% 50%;
+    --status-red: 0 65% 38%;
+    --status-red-bg: 0 75% 95%;
+    --status-red-dot: 0 70% 48%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --background: 222 22% 9%;
+    --foreground: 210 20% 94%;
+    --card: 222 20% 12%;
+    --card-foreground: 210 20% 94%;
+    --popover: 222 20% 12%;
+    --popover-foreground: 210 20% 94%;
+    --primary: 213 70% 62%;
+    --primary-foreground: 222 30% 10%;
+    --secondary: 222 15% 18%;
+    --secondary-foreground: 210 20% 94%;
+    --muted: 222 15% 18%;
+    --muted-foreground: 215 15% 68%;
+    --accent: 213 30% 20%;
+    --accent-foreground: 213 70% 80%;
+    --destructive: 0 70% 60%;
+    --destructive-foreground: 222 30% 10%;
+    --border: 222 15% 22%;
+    --input: 222 15% 22%;
+    --ring: 213 70% 62%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -130,6 +156,18 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    /* PlanWetter: primary variants and traffic-light status tokens (docs/design-system.md) */
+    --primary-hover: 213 70% 68%;
+    --primary-subtle: 213 30% 18%;
+    --status-green: 145 50% 65%;
+    --status-green-bg: 145 35% 14%;
+    --status-green-dot: 145 55% 38%;
+    --status-yellow: 42 85% 65%;
+    --status-yellow-bg: 40 50% 14%;
+    --status-yellow-dot: 40 90% 50%;
+    --status-red: 0 75% 70%;
+    --status-red-bg: 0 45% 15%;
+    --status-red-dot: 0 70% 48%;
   }
 }
 
