@@ -64,6 +64,7 @@ docs/
 - **Commits:** `feat(PROJ-X): description`, `fix(PROJ-X): description`
 - **Single Responsibility:** One feature per folder
 - **Feature branches:** you create a branch `feat/PROJ-X-name` before `/build`; work stays there through build/QA/E2E, and `/deploy` merges it into `main` to go live. `main` always stays deployable.
+  **Project override (ADR-002 in `docs/decisions.md`):** no `/deploy` in this project. After `/qa` sets a feature to Approved, merge its branch into `main` with `git merge --no-ff` and push; the INDEX status stays **Approved** (exam requirement), no Deployments line is added.
 - **shadcn/ui first:** NEVER create custom versions of installed shadcn components
 - **App shell:** navigation, layout regions, and the page pattern live in `docs/app-shell.md` and belong to the feature recorded there. Reuse those components — never add a second sidebar, header, or nav inside a feature. Changing how the shell behaves is a `/refine` on its owning feature.
 - **Parallel build:** `/build` runs file-disjoint [P] tasks from `tasks.md` as isolated subagents
