@@ -4,6 +4,7 @@ const searchLocations = vi.fn()
 vi.mock('../weather.actions', () => ({ searchLocations: (...a: unknown[]) => searchLocations(...a) }))
 
 const { LocationSearch } = await import('./LocationSearch')
+const { SavedLocation } = await import('./SavedLocation')
 
 const frankfurt = { name: 'Frankfurt (Oder)', region: 'Brandenburg', country: 'Deutschland', latitude: 52.34, longitude: 14.55 }
 const monaco = { name: 'Monaco', region: null, country: 'Monaco', latitude: 43.73, longitude: 7.42 }
@@ -32,6 +33,40 @@ describe('LocationSearch', () => {
     expect(screen.getByRole('button', { name: 'Monaco — Monaco' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '<b>x</b> — Monaco' })).toBeInTheDocument()
     expect(searchLocations).toHaveBeenCalledWith('Frankfurt (Oder)')
+  })
+
+  it('AC-2, EC-9: same-named places are told apart by district, coordinates only where lines still match', async () => {
+    const neukirchen = { name: 'Neukirchen', region: 'Schleswig-Holstein', country: 'Deutschland' }
+    searchLocations.mockResolvedValue({
+      ok: true,
+      hits: [
+        { ...neukirchen, district: 'Kreis Ostholstein', latitude: 54.3214, longitude: 11.0071 },
+        { ...neukirchen, district: 'Kreis Ostholstein', latitude: 54.1689, longitude: 10.8251 },
+        { ...neukirchen, district: 'Kreis Nordfriesland', latitude: 54.8, longitude: 8.85 },
+      ],
+    })
+    render(<LocationSearch onSelect={vi.fn()} />)
+    search('Neukirchen')
+    const list = await screen.findByRole('list', { name: 'Treffer' })
+    const names = Array.from(list.querySelectorAll('button')).map((b) => b.textContent)
+    expect(names).toEqual([
+      'Neukirchen — Kreis Ostholstein, Schleswig-Holstein, Deutschland · 54,32° N, 11,01° O',
+      'Neukirchen — Kreis Ostholstein, Schleswig-Holstein, Deutschland · 54,17° N, 10,83° O',
+      'Neukirchen — Kreis Nordfriesland, Schleswig-Holstein, Deutschland',
+    ])
+  })
+
+  it('AC-5: the saved line keeps „Region, Land“ even when the chosen hit had a district', async () => {
+    const hit = { name: 'Neukirchen', district: 'Kreis Ostholstein', region: 'Schleswig-Holstein', country: 'Deutschland', latitude: 54.32, longitude: 11.01 }
+    searchLocations.mockResolvedValue({ ok: true, hits: [hit] })
+    const onSelect = vi.fn(async () => {})
+    render(<LocationSearch onSelect={onSelect} />)
+    search('Neukirchen')
+    fireEvent.click(await screen.findByRole('button', { name: /Neukirchen/ }))
+    expect(onSelect).toHaveBeenCalledWith(hit)
+    render(<SavedLocation location={hit} changing={false} onChange={vi.fn()} onRemove={vi.fn()} />)
+    expect(screen.getByText('Schleswig-Holstein, Deutschland')).toBeInTheDocument()
+    expect(screen.queryAllByText(/Kreis Ostholstein/)).toHaveLength(1)
   })
 
   it('AC-3: too short or too long → field message, no search', async () => {

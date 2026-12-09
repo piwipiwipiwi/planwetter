@@ -44,7 +44,7 @@
 
 ## Ebene 7 — Nachzug BUG-1: Trefferliste
 
-- [ ] T15  `LocationSearch` zeigt die Zeilen aus T14 und nutzt den Suchtreffer-Typ aus T13; Komponententest mit zwei Neukirchen-Treffern (unterscheidbar, Koordinaten nur bei gleichen Zeilen) und Prüfung, dass die Ortszeile nach dem Speichern weiterhin „Region, Land“ zeigt  · files: src/features/weather/components/LocationSearch.tsx, src/features/weather/components/LocationSearch.test.tsx  · → AC-2, AC-5, EC-9
+- [x] T15  `LocationSearch` zeigt die Zeilen aus T14 und nutzt den Suchtreffer-Typ aus T13; Komponententest mit zwei Neukirchen-Treffern (unterscheidbar, Koordinaten nur bei gleichen Zeilen) und Prüfung, dass die Ortszeile nach dem Speichern weiterhin „Region, Land“ zeigt  · files: src/features/weather/components/LocationSearch.tsx, src/features/weather/components/LocationSearch.test.tsx  · → AC-2, AC-5, EC-9
 
 ## AC-Abdeckung
 

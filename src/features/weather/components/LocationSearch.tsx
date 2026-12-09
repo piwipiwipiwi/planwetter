@@ -1,5 +1,5 @@
 'use client'
-// Place search (AC-1 to AC-4, AC-15, AC-16, EC-1, EC-8). The search runs as a server action; the
+// Place search (AC-1 to AC-4, AC-15, AC-16, EC-1, EC-8, EC-9). The search runs as a server action; the
 // form posts nothing natively. While searching or saving, the buttons and hits are locked.
 // Place names are rendered as text only.
 import * as React from 'react'
@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { searchLocations } from '../weather.actions'
-import { messages, placeDetail } from '../forecast.rules'
+import { hitLabels, messages } from '../forecast.rules'
+import type { SearchHit } from '../forecast.schema'
 import { searchFormSchema, type SavedLocation, type SearchFormValues } from '../location.schema'
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
   onCancel?: () => void
 }
 
-type View = { kind: 'idle' } | { kind: 'hits'; hits: SavedLocation[] } | { kind: 'empty' } | { kind: 'error'; message: string }
+type View = { kind: 'idle' } | { kind: 'hits'; hits: SearchHit[]; labels: string[] } | { kind: 'empty' } | { kind: 'error'; message: string }
 
 export function LocationSearch({ onSelect, onCancel }: Props) {
   const [view, setView] = React.useState<View>({ kind: 'idle' })
@@ -36,7 +37,7 @@ export function LocationSearch({ onSelect, onCancel }: Props) {
     setSearching(true)
     try {
       const result = await searchLocations(query)
-      if (result.ok) setView({ kind: 'hits', hits: result.hits })
+      if (result.ok) setView({ kind: 'hits', hits: result.hits, labels: hitLabels(result.hits) })
       else if (result.code === 'invalid_input') {
         setView({ kind: 'idle' })
         form.setError('query', { message: result.message })
@@ -49,7 +50,7 @@ export function LocationSearch({ onSelect, onCancel }: Props) {
     }
   }
 
-  async function select(hit: SavedLocation) {
+  async function select(hit: SearchHit) {
     if (saving) return
     setSaving(true)
     try {
@@ -99,8 +100,8 @@ export function LocationSearch({ onSelect, onCancel }: Props) {
 
       {view.kind === 'hits' && (
         <ul aria-label="Treffer" className="space-y-2">
-          {view.hits.map((hit) => (
-            <li key={`${hit.latitude},${hit.longitude},${hit.name}`}>
+          {view.hits.map((hit, i) => (
+            <li key={`${i}:${hit.latitude},${hit.longitude}`}>
               <Button
                 type="button"
                 variant="outline"
@@ -109,9 +110,7 @@ export function LocationSearch({ onSelect, onCancel }: Props) {
                 onClick={() => select(hit)}
               >
                 <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                <span>
-                  {hit.name} — {placeDetail(hit)}
-                </span>
+                <span>{view.labels[i]}</span>
               </Button>
             </li>
           ))}
