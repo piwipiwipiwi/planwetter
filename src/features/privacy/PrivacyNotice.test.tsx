@@ -27,3 +27,23 @@ describe('PrivacyNotice (PROJ-2 AC-22)', () => {
     expect(text).toMatch(/Konto, Profil und gespeicherter Ort werden sofort gelöscht/)
   })
 })
+
+// Written by /qa PROJ-3: the privacy notice states what PROJ-3 AC-16 requires.
+describe('PrivacyNotice (PROJ-3 AC-16)', () => {
+  beforeEach(() => render(<PrivacyNotice />))
+
+  it('names limits and last check with place name, without coordinates, and the purpose', () => {
+    const text = document.body.textContent ?? ''
+    expect(text).toMatch(/deine zehn Grenzwerte und deine letzte Wetterprüfung \(Zeitpunkt, Ortsname, Region und Land/)
+    expect(text).toMatch(/keine Koordinaten\)/)
+    expect(text).toMatch(/Zweck\s+ist die persönliche Bewertung der Vorhersage/)
+  })
+
+  it('states that the next check replaces the last and when both are deleted', () => {
+    const text = document.body.textContent ?? ''
+    expect(text).toMatch(/Jede neue Prüfung ersetzt die vorige/)
+    expect(text).toMatch(/Die Prüfung wird\s+gelöscht, wenn du deinen Ort entfernst/)
+    expect(text).toMatch(/Grenzwerte und Prüfung werden gelöscht, wenn du dein Konto\s+löschst/)
+    expect(text).toMatch(/ebenso deine Grenzwerte und deine letzte Wetterprüfung/)
+  })
+})

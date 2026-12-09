@@ -31,3 +31,35 @@ it('the throttle tables are granted to service_role (the only caller of the thro
     expect(sql).toMatch(grant)
   }
 })
+
+// PROJ-3 BUG-1 class: a table the server computes must not be writable by the client role.
+// Statements are read in migration order; the last word on each privilege counts.
+const serverWritten = ['public.weather_checks']
+
+function lastGrantOrRevoke(table: string, privilege: string, role: string): 'grant' | 'revoke' | null {
+  const pattern = new RegExp(`(grant|revoke) ([a-z, ]+) on table ${table.replace('.', '\\.')} (?:to|from) ([a-z_, ]+);`, 'g')
+  let last: 'grant' | 'revoke' | null = null
+  for (const m of sql.matchAll(pattern)) {
+    const privileges = m[2].split(',').map((p) => p.trim())
+    const roles = m[3].split(',').map((r) => r.trim())
+    if (roles.includes(role) && (privileges.includes(privilege) || privileges.includes('all'))) last = m[1] as 'grant' | 'revoke'
+  }
+  return last
+}
+
+it.each(serverWritten)('%s: signed-in users can read but not write it', (table) => {
+  expect(lastGrantOrRevoke(table, 'select', 'authenticated')).toBe('grant')
+  for (const privilege of ['insert', 'update', 'delete']) {
+    expect(lastGrantOrRevoke(table, privilege, 'authenticated')).not.toBe('grant')
+  }
+  const name = table.split('.')[1]
+  for (const op of ['insert', 'update', 'delete']) {
+    expect(sql).toMatch(new RegExp(`drop policy "${name}_${op}_own"`))
+  }
+})
+
+it.each(serverWritten)('%s: the server role may write it', (table) => {
+  for (const privilege of ['insert', 'update']) {
+    expect(lastGrantOrRevoke(table, privilege, 'service_role')).toBe('grant')
+  }
+})
