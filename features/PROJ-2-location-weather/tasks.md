@@ -7,7 +7,7 @@
 > Owner: `/tasks` legt diese Datei an, `/build` hakt die Aufgaben ab, außer den `[user]`-Aufgaben, die der Nutzer abhakt.
 > Kein Statusfeld hier: Der Status des Features steht nur in `features/INDEX.md`.
 
-Überblick: 12 technische Aufgaben (T1 bis T12) in 5 Ebenen, dazu 1 Nutzer-Aufgabe (U1). Alle Pfade unter `src/features/weather/` außer Migration, Übersicht und Datenschutzhinweisen. Keine neuen Pakete, keine neuen Umgebungsvariablen.
+Überblick: 12 technische Aufgaben (T1 bis T12) in 5 Ebenen, dazu 1 Nutzer-Aufgabe (U1). Nachzug vom 2026-12-09 für QA BUG-1 (AC-2 geändert, EC-9 neu): T13 bis T15 in den Ebenen 6 und 7, ohne Datenbankänderung und ohne Nutzer-Aufgabe. Alle Pfade unter `src/features/weather/` außer Migration, Übersicht und Datenschutzhinweisen. Keine neuen Pakete, keine neuen Umgebungsvariablen.
 
 ## Ebene 1 — Datenbank und Prüfregeln
 
@@ -37,15 +37,24 @@
 
 - [x] T12  `LocationWeatherSection` (Leerzustand, Ortszeile, Suchmodus, Vorhersage-Zustände laden/ok/fehler; Abruf beim ersten Anzeigen und nach dem Speichern; fortlaufende Abrufnummer + Koordinatenvergleich verwirft späte Antworten; Fehler ersetzt alte Werte vollständig; `no_location` → Leerzustand; Toasts „Ort gespeichert“, „Ort entfernt“, Fehlertoast) und Übersicht `dashboard/page.tsx` (lädt den Ort serverseitig, Willkommenskarte entfällt, Überschrift „Übersicht“ für Screenreader bleibt); mit Komponententest inkl. vertauscht eintreffender Antworten  · files: src/features/weather/components/LocationWeatherSection.tsx, src/features/weather/components/LocationWeatherSection.test.tsx, src/app/(app)/dashboard/page.tsx  · → AC-1, AC-5, AC-6, AC-7, AC-11, AC-14, EC-1, EC-3, EC-6, EC-7, PROJ-1 AC-19
 
+## Ebene 6 — Nachzug BUG-1: Landkreis und Trefferzeilen (2026-12-09)
+
+- [ ] T13 [P]  Landkreis aus der Geocoding-Antwort: Suchtreffer-Typ = Ort + optionaler Landkreis (nur Anzeige); bei Ländercode `DE` aus `admin3`, sonst aus `admin2`; entfällt, wenn leer, kein Text, länger als 200 Zeichen oder gleich Ortsname bzw. Region (ohne Groß-/Kleinschreibung) — der Treffer bleibt; Rückgabetyp von `searchPlaces` auf den Suchtreffer-Typ. Tests je Regel (DE mit `admin3`, AT mit `admin2`, Gleichheit mit Name/Region, leer, kein Text, zu lang) und ein Test, dass die Ortsprüfung beim Speichern den Landkreis verwirft  · files: src/features/weather/forecast.schema.ts, src/features/weather/forecast.schema.test.ts, src/features/weather/openmeteo.integration.ts, src/features/weather/location.schema.test.ts  · → AC-2, AC-21, EC-8
+- [ ] T14 [P]  Reine Funktion für die Zeilen einer Trefferliste nach `design.md` → „Unterscheidbare Treffer“: „Name — Landkreis, Region, Land“ (fehlende Teile samt Komma weg); Zeilen, die mehrfach vorkommen, bekommen „ · B° N, L° O“ (zwei Nachkommastellen, deutsches Komma, N/S und O/W); Eingabe strukturell (Name, Landkreis optional, Region, Land, Breite, Länge), damit unabhängig von T13. Tests: Neukirchen-Paar, Südhalbkugel/West, Dreifach-Gleichstand, Gleichstand nur bei einem Teil, kein Gleichstand, auch gerundet gleiche Koordinaten, fehlender Landkreis bzw. Region  · files: src/features/weather/forecast.rules.ts, src/features/weather/forecast.rules.test.ts  · → AC-2, EC-9
+
+## Ebene 7 — Nachzug BUG-1: Trefferliste
+
+- [ ] T15  `LocationSearch` zeigt die Zeilen aus T14 und nutzt den Suchtreffer-Typ aus T13; Komponententest mit zwei Neukirchen-Treffern (unterscheidbar, Koordinaten nur bei gleichen Zeilen) und Prüfung, dass die Ortszeile nach dem Speichern weiterhin „Region, Land“ zeigt  · files: src/features/weather/components/LocationSearch.tsx, src/features/weather/components/LocationSearch.test.tsx  · → AC-2, AC-5, EC-9
+
 ## AC-Abdeckung
 
 | AC/EC | Aufgaben |
 |---|---|
 | AC-1 | T8, T12 |
-| AC-2 | T3, T5, T7, T8 |
+| AC-2 | T3, T5, T7, T8, T13, T14, T15 |
 | AC-3 | T2, T4, T7, T8 |
 | AC-4 | T4, T5, T7, T8 |
-| AC-5 | T6, T7, T12 |
+| AC-5 | T6, T7, T12, T15 |
 | AC-6 | T6, T7, T9, T12 |
 | AC-7 | T7, T10, T12 |
 | AC-8 | T3, T4, T10 |
@@ -61,7 +70,7 @@
 | AC-18 | T1, T7, U1 |
 | AC-19 | T1, U1 |
 | AC-20 | T5, T7 |
-| AC-21 | T1, T2, T6, U1 |
+| AC-21 | T1, T2, T6, U1, T13 |
 | AC-22 | T11 |
 | EC-1 | T8, T9, T10, T12 |
 | EC-2 | T1, T6 |
@@ -70,14 +79,15 @@
 | EC-5 | T9 |
 | EC-6 | T6, T7, T12 |
 | EC-7 | T7, T12 |
-| EC-8 | T2, T5, T8 |
+| EC-8 | T2, T5, T8, T13 |
+| EC-9 | T14, T15 |
 | PROJ-1 AC-19 (geändert) | T12 |
 
 Laufzeitfälle aus `design.md` → Quality and Failure Behavior prüft `/qa` gegen die laufende App und das gehostete Projekt: RLS mit zwei Konten und direkter Datenabfrage (AC-17, AC-18), Löschweitergabe bei „Konto löschen“ (AC-19), zwei Speichervorgänge für dasselbe Konto (EC-2), Netzwerkprotokoll des Browsers ohne Anfrage an `open-meteo.com` (AC-20), 10-Sekunden-Grenze bei blockierter Open-Meteo-Adresse (AC-12, AC-15) und in der Regressions-Lane das geänderte PROJ-1 AC-19.
 
 ## Parallelisierung
 
-- **Ebenen sind Schranken.** Datenbank und Prüfregeln → Server-Bausteine → Server-Funktionen → Oberflächen-Bausteine → Verdrahtung.
+- **Ebenen sind Schranken.** Datenbank und Prüfregeln → Server-Bausteine → Server-Funktionen → Oberflächen-Bausteine → Verdrahtung → (Nachzug BUG-1) Landkreis und Trefferzeilen → Trefferliste.
 - **`[P]` verlangt getrennte Dateien.** Keine zwei `[P]`-Aufgaben einer Ebene nennen denselben Pfad unter `files:`. T7 und T12 laufen allein, weil ihre Dateien aufeinander aufbauen.
 - **`[user]`-Aufgaben laufen nie parallel und werden nie gebaut.** `/build` gibt U1 nach Ebene 1 als Übergabe aus und macht weiter; ohne U1 prüft `/build` die Datenzugriffe nur gegen Test-Doubles.
 - Während `/build` läuft jede `[P]`-Aufgabe der aktiven Ebene in einem eigenen Subagenten mit isoliertem Git-Worktree; der Hauptagent integriert, prüft gegen die AC-IDs der Ebene und hakt hier ab.
