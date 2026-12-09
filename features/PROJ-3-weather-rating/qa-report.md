@@ -1,6 +1,6 @@
 # QA-Testergebnisse — PROJ-3 Persönliche Wetterbewertung
 
-**Getestet:** 2026-12-09 (Lauf 1)
+**Getestet:** 2026-12-09 (Lauf 1, vollständig) · 2026-12-09 (Lauf 2, Nachprüfung BUG-1)
 **App-URL:** http://localhost:3000 (`next dev` über `.claude/launch.json` → `planwetter-dev`, `probe.kind: http`)
 **Tester:** QA Engineer (KI).
 - Drei unabhängige `qa-engineer`-Läufe ohne Build-Kontext: Akzeptanz, Sicherheit und Regression.
@@ -23,6 +23,80 @@
   - PROJ-2 auf der Übersicht: `lane3/probe/proj2-on-dashboard.test.tsx`, 11/11
 - **Migration:** Der Nutzer hat U1 (`supabase db push --linked`) selbst ausgeführt und in `tasks.md` abgehakt. Die Laufzeitprüfungen unten laufen gegen diese Tabellen. Speichern, Lesen und Ort entfernen funktionieren.
 - **Grenze dieses Laufs:** Die Lanes hatten keine Sitzung. Alles hinter `/dashboard` haben sie über Code, Komponententests und Proben geprüft. Die Laufzeitprüfung mit Sitzung hat der Owner in Chrome nachgeholt; das Konto hatte der Nutzer dort selbst angemeldet (Konto A). Ein Testkonto anzulegen war nicht erlaubt, deshalb gab es kein zweites Konto.
+
+## Lauf 2 — Nachprüfung nach dem Fix für BUG-1 (2026-12-09)
+
+**Art:** Nachprüfung. Den Umfang bestimmt der Diff `git diff --stat f2a771e..HEAD` (f2a771e = Commit von Lauf 1, HEAD = `dccb242`). Geänderte Produktionsdateien:
+- `src/features/rating/checks.data.ts`: Die Prüfung wird über den serverseitigen Service-Role-Client geschrieben. Gelesen wird weiter über den Nutzer-Client.
+- `supabase/migrations/20261209130000_proj3_checks_server_write.sql`: Neue Datei. Sie entzieht `authenticated` INSERT, UPDATE und DELETE auf `weather_checks`, löscht die drei Schreib-Policies und gibt `service_role` SELECT, INSERT und UPDATE.
+- Außerdem geändert: Tests (`checks.data.test.ts`, `migrations.test.ts`) und Doku (`design.md`, `docs/data-model.md`, INDEX).
+
+Der Diff berührt eine Migration, deshalb liefen drei `qa-engineer`-Lanes in voller Breite: Akzeptanz, Sicherheit und Regression. Der Owner hat die Ergebnisse zusammengeführt und die Prüfungen gegen die gehostete Datenbank und im Browser selbst gemacht.
+
+**Suite (einmal vor der Aufteilung):** `npm test` ergibt 35 Dateien, 405 bestanden, 0 fehlgeschlagen. Log: `/private/tmp/claude-501/s/809368511331/scratchpad/bug1/qa-suite-rerun.log`. Zusätzlich lief `npm run check` beim Build-Abschluss grün: Lint, Typecheck, Struktur, Tests und Build.
+
+**Ergebnisse in diesem Lauf**
+- [x] **Sweep von BUG-1 erneut ausgeführt.** `grep -nE "^grant [a-z, ]*(insert|update)[a-z, ]* on table public\.[a-z_]+ to authenticated" supabase/migrations/*.sql` liefert dieselben 3 Treffer:
+  - `saved_locations` und `weather_thresholds` speichern Nutzereingaben und sind die benannten Ausnahmen.
+  - Den Treffer zu `weather_checks` (`20261209120000_proj3_rating.sql:56`) nimmt die spätere Migration `20261209130000_…:9` zurück.
+  - Der grep sieht keine Reihenfolge. Die Reihenfolge prüft `src/lib/supabase/migrations.test.ts` („weather_checks … read but not write“, 10/10 grün): Er wertet Grants und Revokes in Migrationsreihenfolge aus.
+  - Eine andere Tabelle, die der Server berechnet und die für den Client beschreibbar ist, gibt es nicht (Sicherheits-Lane: alle 6 Tabellen geprüft).
+- [x] **Gehostete Datenbank, nach `supabase db push` durch den Nutzer** (read-only, `npx supabase db query --remote --read-only`):
+  - `supabase_migrations.schema_migrations` enthält `20261209130000`.
+  - `has_table_privilege(…, 'public.weather_checks', …)`:
+    - `authenticated`: SELECT=true, INSERT/UPDATE/DELETE=false
+    - `anon`: alles false
+    - `service_role`: SELECT/INSERT/UPDATE=true, DELETE=false
+  - `pg_policies` auf `weather_checks` enthält nur `weather_checks_select_own` (SELECT, `{authenticated}`).
+  - Damit kann ein angemeldeter Nutzer seine Prüfung per REST nicht mehr schreiben, lesen darf er sie weiter.
+- [x] **AC-8 zur Laufzeit** (Chrome, Konto A, vom Nutzer angemeldet): Beim Neuladen der Übersicht erscheint „Geprüft am Mi. 9.12. um 13:30“. In der Datenbank springt `max(checked_at)` von `09:47:11` auf `12:30:14` UTC. Der Server schreibt also über den neuen Pfad.
+- [x] **AC-14 zur Laufzeit**, obwohl `authenticated` kein DELETE mehr hat:
+  - „Ort entfernen“ → bestätigen. Danach ergeben `weather_checks` und `saved_locations` in der Datenbank je 0 Zeilen. Die Löschweitergabe läuft als Eigentümer der Tabelle.
+  - Die Regressions-Lane hat das mit einer PGlite-Probe auf den echten Migrationen bestätigt: Ein direkter DELETE als `authenticated` scheitert, die Löschweitergabe gelingt (`requal3/cascade-probe.log`).
+- [x] **AC-15:**
+  - Nach dem Wiederherstellen des Orts (Neukirchen, Kreis Ostholstein, 54,22° N) wurde die neue Prüfung um `12:30:51` gespeichert.
+  - `to_jsonb(row) ? 'latitude'` ist false.
+  - Feldauswahl in `checks.data.ts:39-53`, Tests „upserts exactly the snapshot fields“ und „never stores coordinates or extra fields“.
+- [x] **Nutzer-ID nur aus `requireUser()`** (Lanes 1 und 2):
+  - Einziger Aufrufer von `saveCheck` ist `rating.server.ts:38`.
+  - Einziger Aufrufer von `getForecastWithRating` ist `rating.actions.ts:17`, nach `requireUser()` (`:16`).
+  - Die Action nimmt keine Argumente. `checks.data.ts` und `rating.server.ts` sind `server-only` und nicht `'use server'`.
+  - Test: `rating.actions.test.ts` (7/7, eingeschmuggelte `user_id` wird ignoriert).
+- [x] **Service-Role-Schlüssel nicht im Client** (SEC-01):
+  - `server-only` in `admin.ts:4` und `checks.data.ts:6`.
+  - Grep auf `service_role|sb_secret_|SUPABASE_SERVICE_ROLE_KEY` in `.next/static` (31 Dateien) und `.next/dev/static` (138 Dateien) ergibt 0 Treffer.
+  - Die über HTTP ausgelieferten Chunks ergeben ebenfalls 0 Treffer.
+- [x] **Ohne Sitzung (SEC-03):**
+  - `/dashboard` und `/` antworten mit 307 nach `/login`.
+  - Die Rating-Actions per `Next-Action` auf `/dashboard` antworten mit 307. Auf öffentlichen Routen antworten sie mit 200 `{}`, ohne Daten.
+- [x] **AC-9, EC-3, EC-5, EC-9** (Code und Tests, durch den Diff berührt):
+  - Bei einem Fehler wird nichts gespeichert (`rating.server.test.ts`).
+  - Upsert auf den Primärschlüssel `user_id` (EC-3).
+  - Ohne Ort wird nichts gespeichert und nichts gelesen.
+- [x] **Regression PROJ-1 und PROJ-2** (Regressions-Lane):
+  - Keine ausgelieferte Migration geändert: `git diff --name-status f2a771e..HEAD -- supabase/migrations` zeigt nur `A …130000…`.
+  - PGlite-Probe: Kontolöschung leert `profiles`, `saved_locations` und `weather_checks`. Ort speichern, ersetzen und entfernen klappt als `authenticated`. Den Ort eines anderen Nutzers kann man nicht löschen.
+  - `/login`, `/signup` und `/privacy` antworten mit 200.
+  - `location.data.ts` nutzt weiter nur den Nutzer-Client.
+- [x] **Prüfdefinitionen (SEC-08):**
+  - Kein `skip`, `only` oder `todo`.
+  - Keine Änderungen an Config oder Scripts.
+  - In `checks.data.test.ts` ist der Mock, der beim Admin-Client warf, durch Zusicherungen in beide Richtungen ersetzt: Schreiben nur über Admin, Lesen nie über Admin. Die Begründung steht in `design.md` (Technical Decisions, freigegeben vom Nutzer).
+  - Die werfenden Mocks in `thresholds.data.test.ts` und `location.data.test.ts` bestehen weiter.
+  - Gegenprobe: Ohne die neue Migration würden die neuen Tests rot (Lane 3, `requal3/probe/redproof.mjs`, und der Rot-Nachweis beim Build).
+
+**Nicht in diesem Lauf**
+- [!] NOT VERIFIED: Ob ein zweites Konto über REST zugreifen kann. Es gibt kein zweites Konto, und ein Testkonto anzulegen ist nicht erlaubt. Ersatzbeleg sind die Rechte und Policies in der gehosteten Datenbank (oben).
+- [!] NOT VERIFIED: Kontolöschung zur Laufzeit (AC-13). Ersatzbeleg ist die PGlite-Probe.
+- [!] NOT VERIFIED: Rate Limiting auf `loadForecastWithRating`. Es ist nicht implementiert und für das MVP optional, wie in Lauf 1.
+- Übernommen, nicht erneut ausgeführt: alle übrigen AC und EC (AC-1 bis AC-7, AC-10, AC-11, AC-16, EC-1, EC-2, EC-4, EC-7, EC-8), BUG-2 bis BUG-7 sowie die Proben und Browserprüfungen aus Lauf 1. Sie gelten unverändert seit 2026-12-09. Der Diff berührt weder ihre Dateien (Formular, Regeln, Karten, Datenschutztext) noch die Grenzwerte.
+
+**Hinweise aus diesem Lauf (keine neuen Bugs)**
+- Der Kommentar „grant the server role exactly what the upsert needs“ in der neuen Migration klingt nach einer Einschränkung, gibt aber nur Rechte dazu. Auf dem gehosteten Projekt hat `service_role` kein DELETE (siehe oben), ein Problem ist das nicht.
+- Dass `saveCheck(userId)` die Nutzer-ID nur aus `requireUser()` bekommt, sichern heute die einzige Aufrufkette und ein Kommentar ab, nicht der Typ. Wer einen neuen Aufrufer des Service-Role-Schreibpfads einbaut, muss das erneut prüfen. Sweep: `grep -rnE "saveCheck\(|createAdminClient\(\)" src | grep -v "\.test\."`.
+- Eine veraltete Server-Anfrage kann die letzte Prüfung überschreiben, wenn sie später endet als die neuere (Last Writer Wins). Das ist dasselbe Verhalten wie im Punkt „Letzte Prüfung über zwei Tabs“ unter „Auch bemerkt“ aus Lauf 1. Es bestand schon vor dem Diff und ist hier kein neuer Befund.
+
+## Lauf 1 — vollständige Prüfung
 
 ### Status der Akzeptanzkriterien
 
@@ -219,7 +293,7 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 
 #### BUG-1: Gespeicherte Prüfung ist per REST direkt beschreibbar
 - **Schweregrad:** Medium
-- **Status:** Deferred (vom Nutzer bestätigt 2026-12-09)
+- **Status:** Closed (2026-12-09, Lauf 2). Fix in `dccb242`: Nur der Server schreibt; die Migration `20261209130000` ist auf dem gehosteten Projekt eingespielt. Den erneuten Sweep und die Rechte in der gehosteten Datenbank belegt Lauf 2 oben. Vorher: Deferred (vom Nutzer bestätigt 2026-12-09).
 - **Fehlerart:** Tabellen, die der Server berechnet, sind für die Client-Rolle direkt beschreibbar.
 - **Kontrolle / AC:** SEC-02, SEC-03, AC-8, AC-15; Spec-Frage „nicht vom Browser vorgegeben“ (`spec.md:71`).
 - **Sweep:** `grep -nE "^grant [a-z, ]*(insert|update)[a-z, ]* on table public\.[a-z_]+ to authenticated" supabase/migrations/*.sql` ergibt 3 Treffer:
@@ -298,7 +372,8 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
   - Zur Laufzeit mit Sitzung in Chrome: AC-1 bis AC-8, AC-10, AC-11, AC-14 (sichtbares Verhalten) und AC-16 (ohne Sitzung).
   - Nicht zur Laufzeit: AC-9, AC-12 (fremdes Konto), AC-13.
 - **Randfälle:** EC-1 bis EC-9 geprüft. Zur Laufzeit: EC-2, EC-3, EC-4, EC-6 (sichtbarer Teil), EC-7 und EC-9. EC-3 mit Befund BUG-2.
-- **Bugs:** 7 insgesamt: 0 kritisch, 0 hoch, 1 mittel (BUG-1) und 6 niedrig (BUG-2 bis BUG-7).
+- **Bugs:** 7 insgesamt: 0 kritisch, 0 hoch, 1 mittel (BUG-1, in Lauf 2 Closed) und 6 niedrig (BUG-2 bis BUG-7).
 - **Sicherheit:** 9 von 12 Prüfungen belegt, davon eine mit Befund (BUG-1). 3 sind NOT VERIFIED: Rate Limiting (nicht implementiert), Brute Force (nicht anwendbar) und Autorisierung zur Laufzeit mit zweitem Konto.
-- **Bug-Status:** Alle 7 sind Deferred, vom Nutzer am 2026-12-09 bestätigt. Keiner ist Open.
-- **Produktionsreif:** **JA** (0 kritisch, 0 hoch, kein Bug Open). Offen bleiben die unter „In diesem Lauf nicht geprüft“ genannten Punkte. BUG-1 sollte vor einer echten Nutzung mit fremden Konten behoben werden.
+- **Bug-Status:** BUG-1 ist Closed (Lauf 2). BUG-2 bis BUG-7 sind Deferred, vom Nutzer am 2026-12-09 bestätigt. Keiner ist Open.
+- **Lauf 2:** keine neuen Bugs. Die Schreibrechte auf `weather_checks` sind in der gehosteten Datenbank entzogen. Speichern über den Server und die Löschweitergabe funktionieren zur Laufzeit.
+- **Produktionsreif:** **JA** (0 kritisch, 0 hoch, kein Bug Open, BUG-1 behoben). Offen bleiben die unter „In diesem Lauf nicht geprüft“ und „Nicht in diesem Lauf“ genannten Punkte.
