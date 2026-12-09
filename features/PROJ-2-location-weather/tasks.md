@@ -35,7 +35,7 @@
 
 ## Ebene 5 — Verdrahtung
 
-- [ ] T12  `LocationWeatherSection` (Leerzustand, Ortszeile, Suchmodus, Vorhersage-Zustände laden/ok/fehler; Abruf beim ersten Anzeigen und nach dem Speichern; fortlaufende Abrufnummer + Koordinatenvergleich verwirft späte Antworten; Fehler ersetzt alte Werte vollständig; `no_location` → Leerzustand; Toasts „Ort gespeichert“, „Ort entfernt“, Fehlertoast) und Übersicht `dashboard/page.tsx` (lädt den Ort serverseitig, Willkommenskarte entfällt, Überschrift „Übersicht“ für Screenreader bleibt); mit Komponententest inkl. vertauscht eintreffender Antworten  · files: src/features/weather/components/LocationWeatherSection.tsx, src/features/weather/components/LocationWeatherSection.test.tsx, src/app/(app)/dashboard/page.tsx  · → AC-1, AC-5, AC-6, AC-7, AC-11, AC-14, EC-1, EC-3, EC-6, EC-7, PROJ-1 AC-19
+- [x] T12  `LocationWeatherSection` (Leerzustand, Ortszeile, Suchmodus, Vorhersage-Zustände laden/ok/fehler; Abruf beim ersten Anzeigen und nach dem Speichern; fortlaufende Abrufnummer + Koordinatenvergleich verwirft späte Antworten; Fehler ersetzt alte Werte vollständig; `no_location` → Leerzustand; Toasts „Ort gespeichert“, „Ort entfernt“, Fehlertoast) und Übersicht `dashboard/page.tsx` (lädt den Ort serverseitig, Willkommenskarte entfällt, Überschrift „Übersicht“ für Screenreader bleibt); mit Komponententest inkl. vertauscht eintreffender Antworten  · files: src/features/weather/components/LocationWeatherSection.tsx, src/features/weather/components/LocationWeatherSection.test.tsx, src/app/(app)/dashboard/page.tsx  · → AC-1, AC-5, AC-6, AC-7, AC-11, AC-14, EC-1, EC-3, EC-6, EC-7, PROJ-1 AC-19
 
 ## AC-Abdeckung
 
