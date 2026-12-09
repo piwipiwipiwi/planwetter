@@ -33,7 +33,9 @@ Erledigt am 2026-12-09. AC-19 prüft jetzt Kopfzeile und die zugängliche Übers
     +-- Ortssuche (LocationSearch), im Leerzustand immer sichtbar, sonst nach „Ort ändern“
     |   +-- Suchfeld „Ort suchen“ + Button „Suchen“ (gesperrt während der Suche, EC-1)
     |   +-- Feldfehler unter dem Suchfeld (AC-3)
-    |   +-- Trefferliste: bis zu 10 Einträge als Buttons „Name — Region, Land“ (AC-2)
+    |   +-- Trefferliste: bis zu 10 Einträge als Buttons „Name — Landkreis, Region, Land“ (AC-2;
+    |   |   Landkreis und Region nur, falls vorhanden); bei noch gleichen Zeilen zusätzlich
+    |   |   „· 54,32° N, 11,01° O“ (EC-9, Regel unter „Unterscheidbare Treffer“)
     |   |   (alle Treffer gesperrt, solange ein Ort gespeichert wird, EC-1)
     |   +-- „Kein Ort gefunden. Prüfe die Schreibweise.“ (AC-4)
     |   +-- Fehlerhinweis + „Erneut versuchen“ (AC-15, AC-16)
@@ -64,13 +66,13 @@ Zahlen werden deutsch formatiert (Komma als Dezimalzeichen), Temperatur, Nieders
 | --- | --- | --- |
 | `src/features/weather/location.schema.ts` | Rein. Regeln für den **Suchbegriff** (getrimmt, 2 bis 100 Zeichen, AC-3) und für einen **Ort** (Name 1–200, Region 0–200 oder leer, Land 1–100, Breite −90 bis 90, Länge −180 bis 180, AC-21). Gilt im Browser und auf dem Server. | Zod |
 | `src/features/weather/forecast.schema.ts` | Rein. Prüfregeln für die **Antworten von Open-Meteo**: Geocoding-Treffer und Tagesvorhersage (siehe „Prüfung der Antworten“). Ergebnis ist entweder die bereinigte Vorhersage oder „ungültig“. | Zod |
-| `src/features/weather/forecast.rules.ts` | Rein. (1) Aus geprüften Rohdaten genau drei Tage bilden (AC-8, AC-13). (2) Tagesbeschriftung „Heute/Morgen/Übermorgen, Wochentag. T.M.“ aus dem **Datum am Ort** bilden, nicht aus der Browserzeit (AC-9). (3) Zahlenformat für die Anzeige. (4) Fehlercode → feste deutsche Meldung (Tabelle unten). Zeit kommt als Eingabe herein. | `forecast.schema.ts`, `location.schema.ts` |
+| `src/features/weather/forecast.rules.ts` | Rein. (1) Aus geprüften Rohdaten genau drei Tage bilden (AC-8, AC-13). (2) Tagesbeschriftung „Heute/Morgen/Übermorgen, Wochentag. T.M.“ aus dem **Datum am Ort** bilden, nicht aus der Browserzeit (AC-9). (3) Zahlenformat für die Anzeige. (3a) Anzeigezeilen der Trefferliste inklusive Koordinaten bei Gleichstand (AC-2, EC-9, siehe „Unterscheidbare Treffer“). (4) Fehlercode → feste deutsche Meldung (Tabelle unten). Zeit kommt als Eingabe herein. | `forecast.schema.ts`, `location.schema.ts` |
 | `src/features/weather/openmeteo.integration.ts` (server-only) | Einzige Stelle, die Open-Meteo aufruft. `searchPlaces(begriff)` und `fetchDailyForecast(breite, länge)`. Baut die Anfrage nur aus diesen Werten und festen Parametern, Zeitlimit 10 Sekunden, kein Zwischenspeicher, prüft die Antwort mit `forecast.schema.ts`. Gibt ein Ergebnis zurück: Erfolg mit Daten oder Fehlercode `timeout`, `unavailable` oder `invalid_data`. Wirft bei erwarteten Fehlern nichts. | `forecast.schema.ts`, globales `fetch` |
 | `src/features/weather/location.data.ts` (server-only) | Gespeicherter Ort über den **Nutzer-Client** (RLS greift): `getSavedLocation(userId)`, `saveLocation(userId, ort)` (anlegen oder ersetzen, siehe EC-2), `deleteLocation(userId)`. Nie über den Admin-Client. | `src/lib/supabase/server.ts` |
 | `src/features/weather/weather.actions.ts` (`'use server'`) | Server Actions für die Oberfläche: `searchLocations`, `saveSelectedLocation`, `removeLocation`, `loadForecast`. Jede ruft zuerst `requireUser()` auf, prüft Eingaben serverseitig und gibt ein Ergebnis mit festem Code zurück (Details unter „Behaviors & Access“). | Module oben, `src/features/auth/session.ts` |
 | `src/features/weather/forecast.server.ts` (server-only) | `getForecastForUser(userId)`: liest den gespeicherten Ort und ruft die Vorhersage ab. Wird von `loadForecast` genutzt und **später von PROJ-3** („Wetter prüfen“ bewertet serverseitig eine frisch abgerufene Vorhersage, nie Werte aus dem Browser). | `location.data.ts`, `openmeteo.integration.ts`, `forecast.rules.ts` |
 | `src/features/weather/components/LocationWeatherSection.tsx` (Client) | Hält den Zustand des Abschnitts: Ort, Suchmodus, Vorhersage-Zustand (`laden`, `ok`, `fehler`). Startet den Abruf beim Öffnen und nach dem Speichern, verwirft veraltete Antworten (EC-3). | Komponenten unten, `weather.actions.ts`, `forecast.rules.ts` |
-| `src/features/weather/components/LocationSearch.tsx` (Client) | Suchformular mit react-hook-form und Zod-Resolver, Trefferliste, Leer- und Fehlerzustand | `location.schema.ts`, `weather.actions.ts`, shadcn `form`, `input`, `button`, `alert` |
+| `src/features/weather/components/LocationSearch.tsx` (Client) | Suchformular mit react-hook-form und Zod-Resolver, Trefferliste (Zeilen aus `forecast.rules.ts`), Leer- und Fehlerzustand | `location.schema.ts`, `weather.actions.ts`, shadcn `form`, `input`, `button`, `alert` |
 | `src/features/weather/components/SavedLocation.tsx`, `RemoveLocationDialog.tsx` (Client) | Ortszeile mit „Ort ändern“ und „Ort entfernen“ sowie der Bestätigungsdialog | shadcn `button`, `alert-dialog` |
 | `src/features/weather/components/ForecastView.tsx`, `ForecastSkeleton.tsx`, `ForecastError.tsx` | Anzeige der drei Tage mit Quelle und Abrufzeit, Skeleton, Fehlerhinweis | `forecast.rules.ts`, shadcn `card`, `skeleton`, `alert`, `button`, lucide-Symbole |
 | `src/app/(app)/dashboard/page.tsx` | Ersetzt die Willkommenskarte durch den Abschnitt (erlaubt seit `/refine PROJ-1` vom 2026-12-09). Die Überschrift „Übersicht“ (nur für Screenreader) bleibt. Lädt den gespeicherten Ort serverseitig und gibt ihn als Startwert hinein. | `session.ts`, `location.data.ts`, `LocationWeatherSection` |
@@ -136,7 +138,7 @@ Beide Aufrufe laufen nur auf dem Server, ohne Schlüssel, mit Zeitlimit 10 Sekun
 
 ## Prüfung der Antworten (AC-13, EC-8)
 
-**Treffer der Ortssuche:** Ein Treffer wird nur übernommen, wenn Name (1–200 Zeichen), Land (1–100 Zeichen) sowie Breite und Länge (gültige Zahlen im erlaubten Bereich) vorhanden sind. Region ist optional (höchstens 200 Zeichen). Ein unvollständiger Treffer wird übersprungen, nicht der ganze Abruf. Ist die Antwort als Ganzes kein erwartetes Objekt, gilt `invalid_data`. Höchstens 10 Treffer werden weitergegeben, in der Reihenfolge von Open-Meteo.
+**Treffer der Ortssuche:** Ein Treffer wird nur übernommen, wenn Name (1–200 Zeichen), Land (1–100 Zeichen) sowie Breite und Länge (gültige Zahlen im erlaubten Bereich) vorhanden sind. Region ist optional (höchstens 200 Zeichen). Der Landkreis ist optional (höchstens 200 Zeichen) und wird so bestimmt: Bei Treffern in Deutschland (Ländercode `DE`) ist es `admin3`, sonst `admin2`. Ist der Wert leer, kein Text oder gleich dem Ortsnamen bzw. der Region (ohne Groß-/Kleinschreibung), entfällt er; ein solcher Treffer wird nicht übersprungen. Ein unvollständiger Treffer wird übersprungen, nicht der ganze Abruf. Ist die Antwort als Ganzes kein erwartetes Objekt, gilt `invalid_data`. Höchstens 10 Treffer werden weitergegeben, in der Reihenfolge von Open-Meteo.
 
 **Vorhersage:** gültig nur, wenn alles zutrifft, sonst `invalid_data`:
 - Es gibt eine Tagesliste mit mindestens drei Datumswerten im Format Jahr-Monat-Tag. Verwendet werden die ersten drei, sie müssen aufeinanderfolgende Tage sein.
@@ -145,6 +147,16 @@ Beide Aufrufe laufen nur auf dem Server, ohne Schlüssel, mit Zeitlimit 10 Sekun
 - Temperaturen zwischen −90 und 60 °C, Niederschlag ≤ 2000 mm, Wind ≤ 500 km/h (Plausibilitätsgrenzen gegen kaputte Daten).
 
 Sonderzeichen im Suchbegriff (EC-8) gehen nur als korrekt kodierter Adressparameter hinaus. Angezeigte Texte (Ortsnamen) rendert React als Text, nie als HTML. Datenbankzugriffe laufen über den Supabase-Client mit Parametern, nie über zusammengesetzte Abfragen.
+
+## Unterscheidbare Treffer (AC-2, EC-9; Nachzug 2026-12-09, QA BUG-1)
+
+**Anzeigezeile eines Treffers:** „Name — Landkreis, Region, Land“. Teile, die fehlen, entfallen samt Komma; ohne Landkreis und Region also „Name — Land“.
+
+**Gleichstand:** Nach dem Bilden aller Zeilen einer Trefferliste wird verglichen (exakter Text). Jede Zeile, die mindestens ein weiteres Mal vorkommt, bekommt angehängt „ · B° N, L° O“: Breite und Länge auf zwei Nachkommastellen gerundet, deutsches Komma, Betrag ohne Vorzeichen, Richtung N/S für die Breite und O/W für die Länge (z. B. „54,32° N, 11,01° O“, „33,87° S, 151,21° O“). Zeilen ohne Gleichstand bleiben ohne Koordinaten. Gleichen sich auch die gerundeten Koordinaten, bleibt es dabei: Solche Treffer liegen höchstens etwa einen Kilometer auseinander, die Vorhersage ist praktisch dieselbe.
+
+**Was nicht gespeichert wird:** Der Landkreis gehört nur zum Suchergebnis. Beim Speichern schickt der Browser den Treffer wie bisher; die Ortsprüfung (`location.schema.ts`) übernimmt nur Name, Region, Land, Breite und Länge und verwirft alle anderen Felder. Tabelle, Migration, Datenschutzhinweise und die Ortszeile nach dem Speichern (AC-5) bleiben unverändert.
+
+**Woher die Werte kommen (geprüft am 2026-12-09):** Open-Meteo liefert die Verwaltungsebenen von GeoNames. In Deutschland ist `admin2` der Regierungsbezirk (oft leer) und `admin3` der Landkreis („Kreis Ostholstein“, „Landkreis Cham“). In anderen Ländern ist `admin2` die passende Ebene (US County, österreichischer Bezirk, französisches Département).
 
 ## Data Model
 
@@ -181,7 +193,7 @@ Alle Operationen sind Server Actions. Jede ruft zuerst `requireUser()` auf. Die 
 ```
 searchLocations(Suchbegriff)
 - Prüft den Suchbegriff (getrimmt, 2–100 Zeichen); sonst invalid_input, keine Anfrage an Open-Meteo
-- Ergebnis: Trefferliste (1–10 Orte mit Name, Region, Land, Breite, Länge) oder
+- Ergebnis: Trefferliste (1–10 Orte mit Name, Landkreis (optional, nur zur Anzeige), Region, Land, Breite, Länge) oder
   no_results, timeout, unavailable, invalid_data
 - Speichert nichts
 
@@ -248,6 +260,8 @@ Keine. Open-Meteo braucht im kostenlosen Tarif weder Konto noch Schlüssel. Die 
 | Abschnitt übernimmt den Ort aus der Vorhersage-Antwort (`/build`) | Der Server liest den gespeicherten Ort bei jedem Abruf selbst. Weicht er vom angezeigten ab (in einem anderen Tab geändert), zeigt der Abschnitt nach „Aktualisieren“ den Ort, zu dem die Werte gehören (EC-2). Vorhersage und Ortszeile passen so immer zusammen. | Antwort verwerfen, wenn der Ort nicht passt | Keiner. Beim Neuladen der Seite stimmt beides ohnehin überein. | 2026-12-09 |
 | Datenbankfehler beim ersten Lesen zeigt einen Fehler statt des Leerzustands (`/build`) | „Noch kein Ort gespeichert.“ wäre bei einem Lesefehler eine falsche Aussage. Der Abschnitt zeigt „Das hat gerade nicht geklappt. Bitte versuche es erneut.“, und „Erneut versuchen“ lädt Ort und Vorhersage über denselben Abruf. | Leerzustand mit Suchfeld | Bei einem Lesefehler kann der Nutzer nicht sofort suchen, erst nach erfolgreichem erneuten Versuch. | 2026-12-09 |
 | Ebenen 2 bis 4 inline gebaut statt als parallele Unterprozesse (`/build`) | Der Kontext war schon geladen; je Ebene höchstens vier kleine Aufgaben mit getrennten Dateien. Ablauf je Ebene unverändert: Integration, ein voller Testlauf, Gegenprobe je Testdatei, Commit. | Ein Unterprozess pro `[P]`-Aufgabe in eigenem Worktree | Keine Zeitersparnis durch Parallelität; dafür kein zweites Einlesen von Spec und Design. | 2026-12-09 |
+| Landkreis aus `admin3` (Deutschland) bzw. `admin2` (sonst), nur zur Anzeige (AC-2, Nachzug für QA BUG-1) | Stichproben am 2026-12-09: Für deutsche Orte ist `admin2` der Regierungsbezirk oder leer und trennt die Neukirchen-Treffer nicht; `admin3` ist der Landkreis. In den USA, Österreich, Frankreich und Tschechien ist `admin2` die Kreis-Ebene, `admin3` oft die Gemeinde. | Immer `admin2`; Postleitzahl (meist nicht geliefert, bei Großstädten zwei beliebige) | Die Regel kennt eine Länderausnahme. Für Länder, deren Kreis-Ebene anders liegt, greift EC-9 als Rückfallnetz. | 2026-12-09 |
+| Koordinaten nur bei gleichen Zeilen, gebildet in `forecast.rules.ts` als reine Funktion über die ganze Liste (EC-9) | Gleichstand lässt sich nur über alle Treffer zusammen erkennen. Als reine Funktion ist die Regel ohne Netz und ohne Oberfläche testbar. | Koordinaten immer zeigen (Nutzer hat sich am 2026-12-09 dagegen entschieden) | Zwei Treffer mit gleicher Zeile und auf zwei Stellen gleichen Koordinaten bleiben gleich; sie liegen höchstens etwa 1 km auseinander. | 2026-12-09 |
 
 ## Open Questions
 
