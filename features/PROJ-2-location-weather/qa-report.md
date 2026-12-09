@@ -212,6 +212,24 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 - `src/features/privacy/PrivacyNotice.test.tsx` (3 Tests, PROJ-2 AC-22). Gegenprobe: „bis zu 90 Tage“ testweise in „30 Tage“ geändert, der Open-Meteo-Test schlägt fehl. Danach zurückgesetzt, alle grün.
 - Ein Einzellauf beider Dateien ergibt 4 bestanden.
 
+### Aufgezeichnete Prüfung durch den Nutzer (2026-12-09)
+Der Nutzer hat die App angemeldet in der Browser-Ansicht der Claude-Desktop-App (localhost:3000) mit seinem Testkonto durchgespielt und alle 12 Schritte als erfolgreich gemeldet. Die Anmeldedaten wurden nur in der Browser-Ansicht eingegeben, nicht im Chat.
+- [x] AC-1: Leerzustand „Noch kein Ort gespeichert.“ mit Suchfeld (Schritt 1)
+- [x] AC-3: Meldung bei „a“ (Schritt 2)
+- [x] AC-4: „Kein Ort gefunden. Prüfe die Schreibweise.“ (Schritt 3)
+- [x] AC-2 / EC-8: „Frankfurt“ höchstens 10 Treffer mit Bundesland und Land, „L'Aquila“ gefunden (Schritt 4). BUG-1 (Neukirchen) bleibt davon unberührt offen.
+- [x] AC-5 / AC-7: „Ort gespeichert“, Platzhalter, dann drei Tage (Schritt 5)
+- [x] AC-8 / AC-10: Tagesbeschriftung, Werte, Quelle, Lizenz, Abrufzeit, Links in neuem Tab (Schritt 6)
+- [x] AC-11: „Aktualisieren“ mit Platzhaltern und neuer Abrufzeit (Schritt 7)
+- [x] AC-9: Tokio zeigt als „Heute“ den Tag in Japan (Schritt 8)
+- [x] AC-6 / EC-5: Abbrechen lässt den Ort stehen, Bestätigen entfernt ihn mit „Ort entfernt“ (Schritt 9)
+- [x] AC-22: Datenschutzseite mit Ort, Open-Meteo und „So entfernst du deinen Ort“ (Schritt 10)
+- [x] EC-2: Zwei Tabs, nach Neuladen erscheint der zuletzt gespeicherte Ort (Schritt 11)
+- [x] Mobile Ansicht: drei Tage untereinander (Schritt 12)
+- Damit ist auch der Speicherpfad gegen die gehostete Datenbank Ende-zu-Ende gelaufen (AC-5, AC-6).
+
+Weiterhin nicht geprüft: Zwei-Konten-Test (AC-17), Kontolöschung zur Laufzeit (AC-19), REST-Probe als `anon` (AC-18), Netzwerkprotokoll (AC-20), Zeitabbruch ab Klick (AC-12, AC-15, UEC-2), andere Browser, Secrets in der Git-Historie.
+
 ### E2E-Tests
 - Status: **nicht ausgeführt.** Unter `tests/` gibt es keine E2E-Suite. Kritische Abläufe deckt `/e2e-tests` ab.
 
@@ -236,7 +254,7 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 
 #### BUG-1: Gleichnamige Orte in der Trefferliste nicht unterscheidbar
 - **Schweregrad:** Medium
-- **Status:** Open (Vorschlag, Entscheidung durch den Nutzer steht aus)
+- **Status:** Open (Entscheidung des Nutzers 2026-12-09: jetzt beheben, über `/refine PROJ-2`)
 - **Fehlerart:** Die Trefferanzeige hat kein eindeutiges Unterscheidungsmerkmal. Name, Region und Land reichen nicht, um Orte mit gleichem Namen im selben Bundesland auseinanderzuhalten.
 - **Kontrolle / AC:** AC-2 („sodass sich gleichnamige Orte unterscheiden lassen“)
 - **Sweep:** `grep -rn "placeDetail(" src --include=*.tsx | grep -v test` ergibt 2 Treffer (`LocationSearch.tsx:113`, `SavedLocation.tsx:27`).
@@ -248,7 +266,7 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 
 #### BUG-2: Temperaturanzeige „-0“
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Deferred (vom Nutzer bestätigt 2026-12-09)
 - **Fehlerart:** Das Zahlenformat normalisiert weder die negative Null noch Werte, die auf Null gerundet werden.
 - **Kontrolle / AC:** AC-8
 - **Sweep:** `grep -rn "new Intl.NumberFormat" src --include=*.ts --include=*.tsx | grep -v test` ergibt 2 Treffer (`forecast.rules.ts:57`, `:58`).
@@ -260,7 +278,7 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 
 #### BUG-3: Ortsfelder akzeptieren NUL-Zeichen, die Postgres ablehnt
 - **Schweregrad:** Low
-- **Status:** Deferred (Vorschlag)
+- **Status:** Deferred (vom Nutzer bestätigt 2026-12-09)
 - **Fehlerart:** Die Server-Validierung lässt Werte zu, die die Datenbankspalte ablehnt.
 - **Kontrolle / AC:** SEC-02, AC-5
 - **Sweep:** `grep -n "string()" src/features/weather/location.schema.ts` ergibt 3 Treffer (name Z. 25, region Z. 28, country Z. 33).
@@ -288,5 +306,5 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
   - Rate Limiting (nicht implementiert)
   - Brute Force und Kontoaufzählung (nicht anwendbar)
   - Secrets in der Git-Historie (Hook-Sperre)
-- **Produktionsreif:** **NEIN — nicht geprüft.** Es gibt keine kritischen oder schweren Bugs. Die Kriterien hinter der Anmeldung wurden aber nicht im laufenden System ausgeführt. Freigabe nur nach einer aufgezeichneten Prüfung durch den Nutzer (Prüfliste aus der Sitzung vom 2026-12-09).
-- **Empfehlung:** Prüfung durch den Nutzer durchführen und hier eintragen. Danach über BUG-1 entscheiden: jetzt mit `/build` (bzw. vorher `/refine`) beheben oder bewusst zurückstellen.
+- **Produktionsreif:** **JA nach Fehlerlage** (0 kritisch, 0 hoch; Medium blockiert bei `quality: standard` nicht). Die Laufzeitkriterien hinter der Anmeldung sind durch die aufgezeichnete Prüfung des Nutzers vom 2026-12-09 belegt. Offen bleiben die oben genannten NOT-VERIFIED-Punkte.
+- **Entscheidung des Nutzers (2026-12-09):** BUG-1 wird jetzt behoben, über `/refine PROJ-2` und danach `/build`. BUG-2 und BUG-3 bleiben Deferred. Weil sich damit der Vertrag von AC-2 ändert, bleibt PROJ-2 auf **In Review**; die Freigabe folgt mit der Nachprüfung nach dem Fix.
