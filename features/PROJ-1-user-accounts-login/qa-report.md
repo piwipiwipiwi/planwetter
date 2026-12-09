@@ -224,7 +224,11 @@ Geladene Kontrollen aus `docs/kit/guides/security.md`: SEC-01 bis SEC-06, SEC-08
   Die Nutzerprüfung (Registrierung führt ohne Bestätigungsmail direkt in die Übersicht) spricht für U1.
 
 ### E2E-Tests
-- Status: **nicht ausgeführt** (für kritische Abläufe `/e2e-tests` ausführen)
+- Lauf: 2026-12-09, `npx playwright test` (Playwright 1.65.2, Chrome for Testing 159 und WebKit/iPhone 13) gegen `npm run dev` und das gehostete Supabase-Projekt. Ergebnis: **4 von 4 bestanden**.
+- Angemeldete Abläufe nutzen die Sitzung von Konto A. Der Nutzer erzeugt sie einmal selbst mit `npm run test:e2e:login` (normales Chrome, Anmeldung und Turnstile von Hand). Gespeichert wird sie in `tests/.auth/` (git-ignoriert). Fehlt die Sitzung, werden diese Abläufe übersprungen. Sie laufen nur in Chrome und nacheinander, weil sie dasselbe Konto ändern.
+- [x] **AC-13, AC-15, AC-23** — Abgemeldet: `/dashboard` und `/` führen zu `/login`, „Datenschutz“ öffnet `/privacy` — `tests/PROJ-1-access-guard.spec.ts`, **bestanden** in Chrome (`public`) und Mobile Safari (`public-mobile`). Fehlschlag-Probe: Ziel `/impressum` statt `/privacy` → Abbruch in Zeile 20 mit Soll/Ist, danach zurückgesetzt.
+- [x] **AC-19** — Kopfzeile mit „PlanWetter“, Konto-Menü und „Abmelden“ im angemeldeten Zustand — `tests/PROJ-2-signed-in-overview.spec.ts`, **bestanden** (`signed-in-overview`).
+- Nicht als E2E abgedeckt: Registrierung, Anmeldung und Abmeldung selbst. Sie laufen über Turnstile, und eine Abmeldung würde die gespeicherte Sitzung beenden. Belegt sind sie durch die Unit-Tests und die aufgezeichnete Browserprüfung im QA-Lauf.
 
 ### Unit-Tests aus diesem Lauf
 - Keine neuen. Der Fix hat je Fehlerklasse einen Test mitgebracht: `migrations.test.ts`, `security-headers.test.ts`, BUG-4 in `session.test.ts`, BUG-5 in `auth.actions.test.ts` und `throttle.data.test.ts`. Für `migrations.test.ts` und `session.test.ts` hat die Regressions-Lane in diesem Lauf die Gegenprobe gemacht (oben).

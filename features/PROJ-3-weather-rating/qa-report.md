@@ -274,7 +274,11 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
   - Nach der Wiederherstellung sind beide Dateien grün (15/15).
 
 ### E2E-Tests
-- Status: **nicht ausgeführt.** Unter `tests/` gibt es keine E2E-Suite. Kritische Abläufe deckt `/e2e-tests` ab.
+- Lauf: 2026-12-09, `npx playwright test` (Playwright 1.65.2, Chrome for Testing 159 und WebKit/iPhone 13) gegen `npm run dev` und das gehostete Supabase-Projekt. Ergebnis: **4 von 4 bestanden**.
+- Angemeldete Abläufe nutzen die Sitzung von Konto A. Der Nutzer erzeugt sie einmal selbst mit `npm run test:e2e:login` (normales Chrome, Anmeldung und Turnstile von Hand). Gespeichert wird sie in `tests/.auth/` (git-ignoriert). Fehlt die Sitzung, werden diese Abläufe übersprungen. Sie laufen nur in Chrome und nacheinander, weil sie dasselbe Konto ändern.
+- [x] **AC-6, AC-7, AC-8** — Angemeldet: drei Bewertungszeilen mit Ampel als Wort, bei Gelb/Rot jede ausgelöste Regel mit Wert und Grenze, „Geprüft am … um HH:MM“ — `tests/PROJ-2-signed-in-overview.spec.ts`, **bestanden** (`signed-in-overview`).
+- [x] **AC-2, AC-4** — Dialog zeigt die gespeicherten Werte. „Wind beachtenswert ab“ wird auf 1 km/h gesetzt und gespeichert. Danach erscheinen „Grenzwerte gespeichert“ und sofort der Grund „Gelb: Wind … km/h, beachtenswert ab 1 km/h“. Der alte Wert wird im `finally` wiederhergestellt und geprüft — `tests/PROJ-3-thresholds-save.spec.ts`, **bestanden** (`signed-in-thresholds`). Fehlschlag-Probe: Grenze „ab 2 km/h“ erwartet → Abbruch in Zeile 40 („element(s) not found“), Wert trotzdem zurückgesetzt, Datei zurückgesetzt.
+- Regressionen gegenüber dem QA-Lauf: **keine**.
 
 ### In diesem Lauf nicht geprüft
 - [!] **Vorhersage-Fehlerzustand zur Laufzeit (AC-9, EC-5) und verspätete Antwort (EC-6):** Ein Ausfall von Open-Meteo hätte einen Eingriff in Server oder Netz gebraucht. Belegt sind sie im Code, durch Komponententests und durch Proben.

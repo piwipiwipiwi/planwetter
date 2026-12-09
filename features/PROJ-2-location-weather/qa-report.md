@@ -230,7 +230,10 @@ Angewandte Kontrollen: SEC-01, -02, -03, -05, -06 und -08. SEC-04 entfällt, wei
 - [x] Responsive (Chrome, Fenster 375×812, 768×1024, 1440×900, Screenshots angesehen): Bei 375 px stapeln sich Ortszeile, Knöpfe, Suchfeld und Tageskarten untereinander, Trefferzeile bricht um, nichts läuft über. Bei 768 und 1440 px drei Tageskarten nebeneinander, Suchfeld mit Knöpfen in einer Zeile.
 
 ### E2E-Tests
-- Status: **nicht ausgeführt.** Unter `tests/` gibt es keine E2E-Suite. Kritische Abläufe deckt `/e2e-tests` ab.
+- Lauf: 2026-12-09, `npx playwright test` (Playwright 1.65.2, Chrome for Testing 159 und WebKit/iPhone 13) gegen `npm run dev` und das gehostete Supabase-Projekt. Ergebnis: **4 von 4 bestanden**.
+- Angemeldete Abläufe nutzen die Sitzung von Konto A. Der Nutzer erzeugt sie einmal selbst mit `npm run test:e2e:login` (normales Chrome, Anmeldung und Turnstile von Hand). Gespeichert wird sie in `tests/.auth/` (git-ignoriert). Fehlt die Sitzung, werden diese Abläufe übersprungen. Sie laufen nur in Chrome und nacheinander, weil sie dasselbe Konto ändern.
+- [x] **AC-7, AC-8, AC-10** — Angemeldet: gespeicherter Ort, genau drei Vorhersagetage mit Temperatur, Niederschlag und Wind, Quelle mit Links „Open-Meteo.com“ und „CC BY 4.0“ sowie „abgerufen um HH:MM“ — `tests/PROJ-2-signed-in-overview.spec.ts`, **bestanden** (`signed-in-overview`). Fehlschlag-Probe: vier statt drei Tage erwartet → Abbruch in Zeile 24 („Expected: 4, Received: 3“), danach zurückgesetzt.
+- Nicht als E2E abgedeckt: Ortssuche und Ort ändern/entfernen. Sie würden den gespeicherten Ort des Testkontos verändern, belegt sind sie durch die Unit-Tests und den QA-Lauf.
 
 ### In diesem Lauf nicht geprüft
 - [!] **AC-12 / AC-15 ab Klick, UEC-2:** nur auf Modulebene gemessen. Einen hängenden Wetterdienst im laufenden System zu erzeugen hätte einen Eingriff in Server oder Netz gebraucht.

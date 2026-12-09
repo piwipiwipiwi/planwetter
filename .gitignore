@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright: saved session for the signed-in E2E journeys (session cookies, never commit)
+/tests/.auth/

@@ -21,6 +21,10 @@ Im Repository steht **kein einziger echter Schlüssel**. Die Werte trägst du se
 
 Prüfbefehle: `npm test` (Unit- und Komponententests), `npm run check` (Lint, Typen, Struktur, Tests, Build).
 
+E2E-Tests (Playwright, drei kritische Abläufe in `tests/`): einmalig `npx playwright install chromium webkit`, dann `npm run test:e2e`. Für die angemeldeten Abläufe einmal `npm run test:e2e:login` ausführen. Der Befehl öffnet Google Chrome mit einem leeren Profil, dort selbst anmelden. Das Fenster schließt sich, sobald die Übersicht erscheint. Die Sitzung landet in `tests/.auth/` und wird nie committet. Ohne gespeicherte Sitzung werden diese Abläufe übersprungen.
+
+Projektbeschreibung für die Abgabe: `docs/projektbeschreibung.md`.
+
 ---
 
 # AI Engineering Kit

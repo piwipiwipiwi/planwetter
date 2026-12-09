@@ -16,7 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run check:structure && npm test && npm run build",
     "check:structure": "node scripts/check-architecture.mjs",
-    "test:structure": "node scripts/verify-architecture.mjs"
+    "test:structure": "node scripts/verify-architecture.mjs",
+    "test:e2e:login": "node tests/save-session.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
