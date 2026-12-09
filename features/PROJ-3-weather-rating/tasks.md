@@ -22,8 +22,8 @@ Regelreihenfolge überall: Höchsttemperatur, Tiefsttemperatur, Niederschlagswah
 
 ## Ebene 2 — Datenzugriff
 
-- [ ] T4 [P]  `thresholds.data.ts` (server-only, Nutzer-Client, nie Admin): `getThresholds(userId)` (keine Zeile = „keine Grenzwerte“), `saveThresholds(userId, werte)` als „anlegen oder ersetzen“ in einem Schritt; Datenbankfehler → `storage_failed`; Tests gegen einen Test-Double des Clients  · files: src/features/rating/thresholds.data.ts, src/features/rating/thresholds.data.test.ts  · → AC-2, AC-12, EC-3
-- [ ] T5 [P]  `checks.data.ts` (server-only, Nutzer-Client): `saveCheck(userId, prüfung)` als „anlegen oder ersetzen“, schreibt nur die erlaubten Felder (keine Koordinaten); `getLastCheckSummary(userId)` liefert nur Zeitpunkt und Ortsname; Datenbankfehler → `storage_failed`; Tests gegen Test-Double, inkl. Prüfung der geschriebenen Felder  · files: src/features/rating/checks.data.ts, src/features/rating/checks.data.test.ts  · → AC-8, AC-9, AC-15, EC-3
+- [x] T4 [P]  `thresholds.data.ts` (server-only, Nutzer-Client, nie Admin): `getThresholds(userId)` (keine Zeile = „keine Grenzwerte“), `saveThresholds(userId, werte)` als „anlegen oder ersetzen“ in einem Schritt; Datenbankfehler → `storage_failed`; Tests gegen einen Test-Double des Clients  · files: src/features/rating/thresholds.data.ts, src/features/rating/thresholds.data.test.ts  · → AC-2, AC-12, EC-3
+- [x] T5 [P]  `checks.data.ts` (server-only, Nutzer-Client): `saveCheck(userId, prüfung)` als „anlegen oder ersetzen“, schreibt nur die erlaubten Felder (keine Koordinaten); `getLastCheckSummary(userId)` liefert nur Zeitpunkt und Ortsname; Datenbankfehler → `storage_failed`; Tests gegen Test-Double, inkl. Prüfung der geschriebenen Felder  · files: src/features/rating/checks.data.ts, src/features/rating/checks.data.test.ts  · → AC-8, AC-9, AC-15, EC-3
 
 ## Ebene 3 — Server-Funktionen
 
