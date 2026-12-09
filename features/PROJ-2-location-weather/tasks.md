@@ -24,7 +24,7 @@
 
 ## Ebene 3 — Server-Funktionen
 
-- [ ] T7  `forecast.server.ts` (`getForecastForUser`, Schnittstelle für PROJ-3) und `weather.actions.ts` (`searchLocations`, `saveSelectedLocation`, `removeLocation`, `loadForecast`): jede Aktion ruft zuerst `requireUser()` auf, Nutzer-ID nur aus der Sitzung, Eingaben serverseitig geprüft, Koordinaten nie aus dem Browser, Abrufzeit vom Server, `no_location` ohne Ort; mit Tests  · files: src/features/weather/forecast.server.ts, src/features/weather/weather.actions.ts, src/features/weather/forecast.server.test.ts, src/features/weather/weather.actions.test.ts  · → AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-11, AC-12, AC-15, AC-18, AC-20, EC-6, EC-7
+- [x] T7  `forecast.server.ts` (`getForecastForUser`, Schnittstelle für PROJ-3) und `weather.actions.ts` (`searchLocations`, `saveSelectedLocation`, `removeLocation`, `loadForecast`): jede Aktion ruft zuerst `requireUser()` auf, Nutzer-ID nur aus der Sitzung, Eingaben serverseitig geprüft, Koordinaten nie aus dem Browser, Abrufzeit vom Server, `no_location` ohne Ort; mit Tests  · files: src/features/weather/forecast.server.ts, src/features/weather/weather.actions.ts, src/features/weather/forecast.server.test.ts, src/features/weather/weather.actions.test.ts  · → AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-11, AC-12, AC-15, AC-18, AC-20, EC-6, EC-7
 
 ## Ebene 4 — Oberflächen-Bausteine
 
