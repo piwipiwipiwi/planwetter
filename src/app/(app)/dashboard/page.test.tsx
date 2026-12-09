@@ -9,6 +9,8 @@ vi.mock('@/features/auth/auth.actions', () => ({ signOut: vi.fn(), deleteAccount
 vi.mock('@/features/weather/weather.actions', () => ({
   searchLocations: vi.fn(), saveSelectedLocation: vi.fn(), removeLocation: vi.fn(), loadForecast: vi.fn(),
 }))
+vi.mock('@/features/rating/thresholds.data', () => ({ getThresholds: async () => ({ ok: true, thresholds: null }) }))
+vi.mock('@/features/rating/rating.actions', () => ({ saveThresholdsAction: vi.fn(), loadForecastWithRating: vi.fn() }))
 vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }))
 
 const { default: AppLayout } = await import('@/app/(app)/layout')
