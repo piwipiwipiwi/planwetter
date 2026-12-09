@@ -36,7 +36,7 @@
 - [ ] **AC-7** — Angenommen ein angemeldeter Nutzer hat einen Ort gespeichert, wenn er die Übersicht öffnet oder gerade einen neuen Ort gespeichert hat, dann wird die Vorhersage für diesen Ort automatisch abgerufen, und während des Abrufs zeigt der Abschnitt einen Ladezustand (Skeleton) statt Werten
 - [ ] **AC-8** — Angenommen der Abruf war erfolgreich, wenn die Vorhersage angezeigt wird, dann sieht der Nutzer genau drei Tage (heute, morgen, übermorgen), jeden mit Wochentag und Datum beschriftet (z. B. „Heute, Mi. 9.12.“), und für jeden Tag die Tiefst- und Höchsttemperatur in °C, die Niederschlagswahrscheinlichkeit in %, die erwartete Niederschlagsmenge in mm und die maximale Windgeschwindigkeit in km/h
 - [ ] **AC-9** — Angenommen der gespeicherte Ort liegt in einer anderen Zeitzone als der Nutzer, wenn die Vorhersage angezeigt wird, dann ist „heute“ der aktuelle Kalendertag am gespeicherten Ort, und die drei Tage sind die drei Kalendertage am Ort ab heute
-- [ ] **AC-10** — Angenommen die Vorhersage wird angezeigt, wenn der Nutzer auf den Abschnitt schaut, dann sieht er die Quelle „Open-Meteo“ und den Abrufzeitpunkt mit Uhrzeit in der Zeitzone seines Browsers (z. B. „Quelle: Open-Meteo · abgerufen um 14:32“)
+- [ ] **AC-10** — Angenommen die Vorhersage wird angezeigt, wenn der Nutzer auf den Abschnitt schaut, dann sieht er direkt bei der Vorhersage die Quelle „Open-Meteo.com“ als Link auf open-meteo.com, den Hinweis auf die Lizenz „CC BY 4.0“ als Link auf den Lizenztext (creativecommons.org/licenses/by/4.0/) und den Abrufzeitpunkt mit Uhrzeit in der Zeitzone seines Browsers (z. B. „Wetterdaten: Open-Meteo.com · Lizenz: CC BY 4.0 · abgerufen um 14:32“)
 - [ ] **AC-11** — Angenommen die Vorhersage wird angezeigt, wenn der Nutzer „Aktualisieren“ wählt, dann wird die Vorhersage neu abgerufen, währenddessen erscheint der Ladezustand, und danach zeigt der Abschnitt die neuen Werte mit dem neuen Abrufzeitpunkt
 
 ### Fehler und unbrauchbare Daten
@@ -52,7 +52,7 @@
 - [ ] **AC-19** — Angenommen ein Nutzer hat einen Ort gespeichert, wenn er sein Konto über „Konto löschen“ (PROJ-1 AC-22) löscht, dann ist auch sein gespeicherter Ort sofort aus dem laufenden System gelöscht (Art. 17 DSGVO)
 - [ ] **AC-20** — Angenommen die App sucht einen Ort oder ruft eine Vorhersage ab, wenn die Anfrage an Open-Meteo geht, dann enthält sie nur den Suchbegriff bzw. die Koordinaten des Orts, aber weder E-Mail-Adresse noch Nutzer-ID noch die IP-Adresse des Nutzers (Art. 5 Abs. 1 lit. c, Art. 25 DSGVO)
 - [ ] **AC-21** — Angenommen ein Nutzer sucht und wählt einen Ort, wenn der Ort gespeichert wird, dann werden nur Name, Region/Bundesland, Land und Koordinaten des gewählten Treffers gespeichert; der eingegebene Suchbegriff und die Vorhersage werden nicht gespeichert (Art. 5 Abs. 1 lit. c DSGVO)
-- [ ] **AC-22** — Angenommen ein Besucher öffnet die Seite „Datenschutz“, wenn er sie liest, dann erfährt er, dass ein gespeicherter Ort (Name, Region, Land, Koordinaten) zum Konto gehört und wozu, wie lange er gespeichert bleibt (bis zum Entfernen, Ersetzen oder zur Kontolöschung), dass Open-Meteo Suchbegriffe und Koordinaten ohne Kontobezug erhält und wie man den Ort entfernt (Art. 13 DSGVO)
+- [ ] **AC-22** — Angenommen ein Besucher öffnet die Seite „Datenschutz“, wenn er sie liest, dann erfährt er, dass ein gespeicherter Ort (Name, Region, Land, Koordinaten) zum Konto gehört und wozu, wie lange er gespeichert bleibt (bis zum Entfernen, Ersetzen oder zur Kontolöschung), dass Open-Meteo (OpenMeteo GmbH, Schweiz) bei jeder Suche bzw. jedem Abruf die IP-Adresse des PlanWetter-Servers und den Suchbegriff bzw. die Koordinaten des Orts erhält, ohne Kontobezug, dass diese Anfragedaten, etwa die Koordinaten, laut Open-Meteo bis zu 90 Tage in dessen Webserver-Protokollen stehen können, und wie man den Ort entfernt (Art. 13 DSGVO)
 
 ## Edge Cases
 - **EC-1** — Angenommen ein Ort wird gerade gespeichert, entfernt, gesucht oder eine Vorhersage geladen, wenn der Nutzer den zugehörigen Button erneut klickt (Doppelklick), dann ist der Button bis zum Abschluss gesperrt und die Aktion wird nur einmal ausgeführt
@@ -72,9 +72,10 @@
 - Für Last und Verfügbarkeit gibt es keine weiteren Ziele: 1 bis 5 Testkonten, kaum gleichzeitige Nutzung (PRD → Betriebsbedingungen).
 
 ## Open Questions
-- [ ] `/architecture`: Anbindung von Open-Meteo über einen kostenlosen MCP-Server oder direkt über die schlüsselfreie API? Das PRD bevorzugt MCP und verlangt ein ADR, falls MCP nicht stabil vorführbar ist.
-- [ ] `/architecture`: Wie bleibt AC-20 (keine IP-Adresse des Nutzers bei Open-Meteo) mit der gewählten Anbindung gewährleistet?
+- [x] `/architecture`: Anbindung von Open-Meteo über einen kostenlosen MCP-Server oder direkt über die schlüsselfreie API? Das PRD bevorzugt MCP und verlangt ein ADR, falls MCP nicht stabil vorführbar ist. → direkte API, nur vom Server (ADR-003, `design.md`)
+- [x] `/architecture`: Wie bleibt AC-20 (keine IP-Adresse des Nutzers bei Open-Meteo) mit der gewählten Anbindung gewährleistet? → Aufrufe nur vom Server, feste Parameter, keine weitergereichten Header (`design.md`)
 - [ ] `/architecture` / vor echten Nutzern: Region der Open-Meteo-Server, Nutzungsbedingungen des kostenlosen Tarifs und Rolle (Auftragsverarbeiter oder eigenständiger Empfänger) klären, siehe `docs/privacy.md`.
+- [x] Vor `/build`: `/refine PROJ-1` für AC-19, weil PROJ-2 die dort wörtlich verlangte Willkommenskarte ersetzt (siehe `design.md`) → erledigt: AC-19 prüft Kopfzeile und Überschrift „Übersicht“, Nachprüfung in `/qa PROJ-2` (2026-12-09)
 
 ## Decision Log
 
@@ -94,4 +95,6 @@
 | Feste Einheiten °C, mm, %, km/h | Deutsche Oberfläche. PROJ-3 vergleicht mit festen Einheiten. | 2026-12-09 |
 | „Heute“ ist der Kalendertag am gespeicherten Ort, die Abrufzeit wird in Browserzeit angezeigt | Die Vorhersage betrifft den Ort, der Abrufzeitpunkt den Nutzer. | 2026-12-09 |
 | Kein eigenes Abruf-Limit, nur gesperrte Buttons während des Ladens; zuletzt gespeicherter Ort gewinnt | Bei 1 bis 5 Testkonten genügt das. Ein erreichtes Limit bei Open-Meteo führt zum normalen Fehlerzustand. | 2026-12-09 |
+| Quellenangabe mit Link auf Open-Meteo.com und auf die Lizenz CC BY 4.0 direkt bei der Vorhersage (AC-10, nachgezogen in `/architecture`) | Open-Meteo stellt die Daten unter CC BY 4.0 bereit und verlangt Namensnennung, einen Link auf die Lizenz und einen Link neben jeder Stelle, an der die Daten erscheinen. | 2026-12-09 |
+| Datenschutzhinweis nennt Server-IP, Anfragedaten und die bis zu 90 Tage in Open-Meteo-Protokollen (AC-22, nachgezogen in `/architecture`) | Laut Nutzungsbedingungen von Open-Meteo können Webserver-Protokolle Koordinaten enthalten und werden nach 90 Tagen gelöscht. Die Information nach Art. 13 muss das nennen, auch wenn kein Kontobezug besteht. | 2026-12-09 |
 | Löschung mit dem Konto (AC-19), keine Kontodaten und keine IP-Adresse an Open-Meteo (AC-20), nur der gewählte Treffer wird gespeichert (AC-21), Hinweis in den Datenschutzhinweisen (AC-22) | Ergebnis der Datenschutzprüfung (`/dsgvo PROJ-2`, Art. 5, 13, 17, 25 DSGVO). AC-19 erfüllt die Vorgabe aus `/dsgvo PROJ-1`. | 2026-12-09 |
