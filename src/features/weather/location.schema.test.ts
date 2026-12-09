@@ -39,6 +39,12 @@ describe('locationSchema (AC-21)', () => {
     expect(locationSchema.parse({ ...place, population: 1, query: 'Ber' })).toEqual(place)
   })
 
+  it('drops the district of a search hit, which is shown but never stored (AC-21)', () => {
+    const saved = locationSchema.parse({ ...place, district: 'Kreis Ostholstein' })
+    expect(saved).toEqual(place)
+    expect(saved).not.toHaveProperty('district')
+  })
+
   it('stores a missing or empty region as null', () => {
     expect(locationSchema.parse({ ...place, region: undefined }).region).toBeNull()
     expect(locationSchema.parse({ ...place, region: '  ' }).region).toBeNull()

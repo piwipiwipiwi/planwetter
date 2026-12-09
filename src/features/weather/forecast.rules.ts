@@ -72,3 +72,32 @@ export function formatFetchedTime(fetchedAt: string, timeZone?: string): string 
 export function placeDetail(location: Pick<SavedLocation, 'region' | 'country'>): string {
   return location.region ? `${location.region}, ${location.country}` : location.country
 }
+
+type HitForLabel = Pick<SavedLocation, 'name' | 'region' | 'country' | 'latitude' | 'longitude'> & { district?: string }
+
+const twoDecimals = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** "54,32° N, 11,01° O": rounded to two decimals, no sign, direction letters (EC-9). */
+export function formatCoordinates(latitude: number, longitude: number): string {
+  const part = (value: number, positive: string, negative: string) => {
+    const rounded = Math.round(Math.abs(value) * 100) / 100
+    return `${twoDecimals.format(rounded)}° ${rounded === 0 || value > 0 ? positive : negative}`
+  }
+  return `${part(latitude, 'N', 'S')}, ${part(longitude, 'O', 'W')}`
+}
+
+/**
+ * One line per hit, "Name — Landkreis, Region, Land" with missing parts left out (AC-2). Lines that
+ * occur more than once get the rounded coordinates appended, the others stay as they are (EC-9).
+ */
+export function hitLabels(hits: readonly HitForLabel[]): string[] {
+  const lines = hits.map((hit) => {
+    const detail = [hit.district, hit.region, hit.country].filter(Boolean).join(', ')
+    return `${hit.name} — ${detail}`
+  })
+  const count = new Map<string, number>()
+  for (const line of lines) count.set(line, (count.get(line) ?? 0) + 1)
+  return lines.map((line, i) =>
+    count.get(line)! > 1 ? `${line} · ${formatCoordinates(hits[i].latitude, hits[i].longitude)}` : line,
+  )
+}

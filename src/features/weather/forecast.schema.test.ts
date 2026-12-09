@@ -23,6 +23,54 @@ describe('parseGeocoding (AC-2, AC-13)', () => {
     })
   })
 
+  describe('district (AC-2)', () => {
+    const neukirchen = (patch: Record<string, unknown> = {}) =>
+      hit({
+        name: 'Neukirchen',
+        admin1: 'Schleswig-Holstein',
+        admin2: undefined,
+        admin3: 'Kreis Ostholstein',
+        country_code: 'DE',
+        ...patch,
+      })
+    const district = (item: unknown) => {
+      const parsed = parseGeocoding({ results: [item] })
+      if (!parsed.ok || parsed.hits.length !== 1) throw new Error('expected exactly one hit')
+      return parsed.hits[0].district
+    }
+
+    it('takes admin3 in Germany, where admin2 is the Regierungsbezirk', () => {
+      expect(district(neukirchen({ admin2: 'Regierungsbezirk Oberbayern' }))).toBe('Kreis Ostholstein')
+    })
+
+    it('takes admin2 outside Germany', () => {
+      expect(district(hit({ name: 'Wels', admin1: 'Oberösterreich', admin2: 'Wels-Land', admin3: 'Gunskirchen', country_code: 'AT' }))).toBe('Wels-Land')
+    })
+
+    it('trims the district', () => {
+      expect(district(neukirchen({ admin3: '  Kreis Ostholstein ' }))).toBe('Kreis Ostholstein')
+    })
+
+    it.each([
+      ['missing', { admin3: undefined }],
+      ['empty', { admin3: '   ' }],
+      ['not text', { admin3: 42 }],
+      ['longer than 200 characters', { admin3: 'x'.repeat(201) }],
+      ['equal to the name', { admin3: 'neukirchen' }],
+      ['equal to the region', { admin3: 'SCHLESWIG-HOLSTEIN' }],
+    ])('drops a district that is %s but keeps the hit', (_label, patch) => {
+      const parsed = parseGeocoding({ results: [neukirchen(patch)] })
+      expect(parsed.ok && parsed.hits).toEqual([
+        { name: 'Neukirchen', region: 'Schleswig-Holstein', country: 'Deutschland', latitude: 52.52, longitude: 13.41 },
+      ])
+      expect(parsed.ok && parsed.hits[0]).not.toHaveProperty('district')
+    })
+
+    it('keeps a district of exactly 200 characters', () => {
+      expect(district(neukirchen({ admin3: 'x'.repeat(200) }))).toHaveLength(200)
+    })
+  })
+
   it('treats a missing results list as no hits', () => {
     expect(parseGeocoding({ generationtime_ms: 0.4 })).toEqual({ ok: true, hits: [] })
   })

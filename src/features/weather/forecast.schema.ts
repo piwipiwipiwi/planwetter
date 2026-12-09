@@ -9,24 +9,53 @@ export const FORECAST_DAYS = 3
 const geocodingResponseSchema = z.object({ results: z.array(z.unknown()).optional() })
 
 // Open-Meteo calls the region "admin1"; everything else is checked by the place schema.
-const rawHitSchema = z.looseObject({ admin1: z.unknown().optional() })
+const rawHitSchema = z.looseObject({
+  admin1: z.unknown().optional(),
+  admin2: z.unknown().optional(),
+  admin3: z.unknown().optional(),
+  country_code: z.unknown().optional(),
+})
 
-function toPlace(item: unknown) {
-  const raw = rawHitSchema.safeParse(item)
-  if (!raw.success) return raw
-  return locationSchema.safeParse({ ...raw.data, region: raw.data.admin1 })
+export const DISTRICT_MAX = 200
+
+/** A search hit: a place plus its district, shown in the list only and never stored (AC-2, AC-21). */
+export type SearchHit = SavedLocation & { district?: string }
+
+type RawHit = z.output<typeof rawHitSchema>
+
+/**
+ * The district below the region: in Germany GeoNames keeps the Landkreis in admin3 (admin2 is the
+ * Regierungsbezirk or empty), elsewhere admin2 is the comparable level. Dropped when it says nothing new.
+ */
+function districtOf(raw: RawHit, place: SavedLocation): string | undefined {
+  const value = raw.country_code === 'DE' ? raw.admin3 : raw.admin2
+  if (typeof value !== 'string') return undefined
+  const district = value.trim()
+  if (!district || district.length > DISTRICT_MAX) return undefined
+  const same = (other: string | null) => other !== null && other.toLocaleLowerCase('de') === district.toLocaleLowerCase('de')
+  if (same(place.name) || same(place.region)) return undefined
+  return district
 }
 
-export type GeocodingParse = { ok: true; hits: SavedLocation[] } | { ok: false }
+function toHit(item: unknown): SearchHit | null {
+  const raw = rawHitSchema.safeParse(item)
+  if (!raw.success) return null
+  const place = locationSchema.safeParse({ ...raw.data, region: raw.data.admin1 })
+  if (!place.success) return null
+  const district = districtOf(raw.data, place.data)
+  return district ? { ...place.data, district } : place.data
+}
+
+export type GeocodingParse = { ok: true; hits: SearchHit[] } | { ok: false }
 
 /** Valid hits in Open-Meteo's order, at most 10. A missing list means no hits. */
 export function parseGeocoding(raw: unknown): GeocodingParse {
   const parsed = geocodingResponseSchema.safeParse(raw)
   if (!parsed.success) return { ok: false }
-  const hits: SavedLocation[] = []
+  const hits: SearchHit[] = []
   for (const item of parsed.data.results ?? []) {
-    const hit = toPlace(item)
-    if (hit.success) hits.push(hit.data)
+    const hit = toHit(item)
+    if (hit) hits.push(hit)
     if (hits.length === MAX_HITS) break
   }
   return { ok: true, hits }

@@ -3,8 +3,7 @@
 // parameters in design.md → "Anfragen an Open-Meteo". Expected failures return a code, never throw.
 // One log line per failure with service and code only — never the search term or coordinates.
 import 'server-only'
-import { parseForecast, parseGeocoding, type ForecastDay } from './forecast.schema'
-import type { SavedLocation } from './location.schema'
+import { parseForecast, parseGeocoding, type ForecastDay, type SearchHit } from './forecast.schema'
 import type { ExternalErrorCode } from './forecast.rules'
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search'
@@ -52,7 +51,7 @@ async function getJson(service: Service, url: URL): Promise<{ ok: true; json: un
 /** Up to 10 places for an already checked search term (AC-2, AC-4, EC-8). */
 export async function searchPlaces(
   query: string,
-): Promise<{ ok: true; hits: SavedLocation[] } | Failure<ExternalErrorCode | 'no_results'>> {
+): Promise<{ ok: true; hits: SearchHit[] } | Failure<ExternalErrorCode | 'no_results'>> {
   const url = new URL(GEOCODING_URL)
   url.searchParams.set('name', query)
   url.searchParams.set('count', '10')
