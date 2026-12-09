@@ -53,7 +53,7 @@
 - [ ] **AC-18** — Angenommen die Sitzung eines Nutzers ist abgelaufen, während die Übersicht offen ist, wenn er dort die nächste Aktion ausführt, dann wird er zur Anmeldeseite geleitet und sieht „Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.“
 
 ### App-Rahmen
-- [ ] **AC-19** — Angenommen ein Nutzer ist angemeldet, wenn er die Übersicht öffnet, dann sieht er eine Kopfzeile mit „PlanWetter“ links und seiner E-Mail-Adresse sowie „Abmelden“ rechts, und darunter eine Karte „Willkommen bei PlanWetter. Hier planst du bald deinen Ort, die Vorhersage und deine persönliche Bewertung.“
+- [ ] **AC-19** — Angenommen ein Nutzer ist angemeldet, wenn er die Übersicht öffnet, dann sieht er eine Kopfzeile mit „PlanWetter“ links und seiner E-Mail-Adresse sowie „Abmelden“ rechts, und darunter einen Inhaltsbereich mit der für Screenreader zugänglichen Seitenüberschrift „Übersicht“ (Überschrift der Ebene 1). Was der Inhaltsbereich zeigt, legen die Features für Ort, Vorhersage und Bewertung fest (PROJ-2, PROJ-3); die frühere Willkommenskarte darf dafür entfallen
 
 ### Datenzugriff (RLS)
 - [ ] **AC-20** — Angenommen es gibt zwei angemeldete Nutzer A und B, wenn jeder sein eigenes Profil abfragt, dann erhält A genau sein eigenes Profil und B genau sein eigenes Profil; und wenn A versucht, das Profil von B zu lesen, zu ändern oder zu löschen, auch durch eine direkte Datenabfrage an der Oberfläche vorbei, dann erhält A keine Daten von B, und B's Profil bleibt unverändert
@@ -83,6 +83,7 @@
 - [x] `/architecture`: Aufbewahrungsfristen von Backups und Sicherheits- bzw. Auth-Protokollen ermitteln und dokumentieren, falls sie über die Kontolöschung hinaus bestehen. Sie fließen in die Datenschutzhinweise (AC-23) ein. → siehe `design.md` und `docs/privacy.md`
 - [x] `/architecture`: Wie bekommt der Prüfer einen funktionierenden CAPTCHA-Schlüssel für seinen Testbetrieb, ohne dass ein Schlüssel im Repository landet? → siehe `design.md`
 - [x] `/refine PROJ-1` vor `/tasks`: AC-7 und die Product Decision zum Bot-Schutz auf die Anmeldung erweitern. → erledigt: AC-7, AC-9, AC-11 und AC-12 angepasst (2026-12-07)
+- [ ] Geändertes AC-19 (2026-12-09) in der QA nachprüfen: in der Regressions-Lane von `/qa PROJ-2`, sobald die Wetteransicht die Willkommenskarte ersetzt hat (Kopfzeile, Überschrift „Übersicht“ im Barrierefreiheitsbaum)
 
 ## Decision Log
 
@@ -105,4 +106,6 @@
 | Neutrale Meldung bei bereits registrierter E-Mail-Adresse; das Restrisiko der Konto-Erkennung wird akzeptiert | Die Meldung nennt nicht, dass die Adresse vergeben ist. Ohne Bestätigungsmail lässt sich trotzdem am Ergebnis (sofort angemeldet oder Meldung) erkennen, ob eine Adresse existiert. Bot-Prüfung und Registrierungslimit begrenzen das. Akzeptiert, weil es nur Testkonten gibt. | 2026-12-07 |
 | Kontolöschung sofort und selbst in der App (AC-22) | Ergebnis der Datenschutzprüfung (Art. 17 DSGVO). PROJ-1 prüft Konto und Profil. PROJ-2 und PROJ-3 prüfen die Löschung ihrer Daten jeweils mit einem eigenen Kriterium. | 2026-12-07 |
 | Datenschutzhinweise vor der Registrierung erreichbar (AC-23) | Ergebnis der Datenschutzprüfung (Art. 13 DSGVO): Information vor bzw. bei der Erhebung, mit den tatsächlich eingesetzten Diensten, Speicherdauer und dem Weg zur Löschung. | 2026-12-07 |
+| ~~AC-19 verlangt die Willkommenskarte im Wortlaut~~ **Ersetzt** durch die nächste Zeile | Ursprünglich: Platzhalter, solange PROJ-2/3 fehlen, prüfbarer Text für die Übersicht. | 2026-12-07 |
+| AC-19 prüft Kopfzeile und die zugängliche Überschrift „Übersicht“, nicht mehr den Text der Willkommenskarte (`/refine`) | Die Willkommenskarte war ein Platzhalter. Laut App-Shell ersetzen PROJ-2 und PROJ-3 sie durch ihre Abschnitte. Ohne die Änderung bräche PROJ-2 den Vertrag eines abgenommenen Features. Prüfbar bleibt, was PROJ-1 tatsächlich verantwortet: Kopfzeile und Seitenrahmen. | 2026-12-09 |
 | Kein Datenexport und keine Änderung der E-Mail-Adresse in der App | Haltung „lean“ und nur Testkonten. Auskunft und Übertragbarkeit manuell auf Anfrage, Berichtigung über Löschen und Neuanlegen (siehe `docs/privacy.md`). | 2026-12-07 |

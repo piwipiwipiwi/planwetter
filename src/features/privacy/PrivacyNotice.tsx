@@ -1,5 +1,6 @@
 // Privacy notice (AC-23, Art. 13 GDPR). Source of truth: docs/privacy.md and
-// features/PROJ-1-user-accounts-login/design.md → "Datenschutzhinweise". When a service or a
+// features/PROJ-1-user-accounts-login/design.md and features/PROJ-2-location-weather/design.md →
+// "Datenschutzhinweise". When a service or a
 // retention period changes there, this text changes with it.
 import type { ReactNode } from 'react'
 
@@ -41,6 +42,11 @@ export function PrivacyNotice() {
             <strong className="font-medium text-foreground">Für die Anmeldung:</strong> ein technisch notwendiges
             Sitzungs-Cookie, das dich angemeldet hält.
           </li>
+          <li>
+            <strong className="font-medium text-foreground">Für deinen Ort:</strong> Name, Region, Land und
+            Koordinaten des Orts, den du ausgewählt hast, damit wir dir dafür die Vorhersage zeigen können (Art. 6
+            Abs. 1 lit. b DSGVO). Dein Suchbegriff und die Vorhersage werden nicht gespeichert.
+          </li>
         </ul>
       </Section>
 
@@ -55,6 +61,15 @@ export function PrivacyNotice() {
             Registrierung und Anmeldung. Das Unternehmen sitzt in den USA. Turnstile verarbeitet deine IP-Adresse
             sowie Eigenschaften von Browser und Gerät.
           </li>
+          <li>
+            <strong className="font-medium text-foreground">Open-Meteo (OpenMeteo GmbH, Schweiz)</strong> für
+            Ortssuche und Wettervorhersage. Die Anfragen schickt unser Server, nicht dein Browser. Open-Meteo erhält
+            dabei die IP-Adresse unseres Servers und deinen Suchbegriff bzw. die Koordinaten deines Orts. Es erhält
+            weder deine E-Mail-Adresse noch deine Nutzer-ID noch deine IP-Adresse. Laut Open-Meteo können diese
+            Anfragedaten, etwa die Koordinaten, bis zu 90 Tage in dessen Webserver-Protokollen stehen. Danach werden
+            sie gelöscht. Auf diese Protokolle haben wir keinen Zugriff. Die Wetterdaten stehen unter der Lizenz CC
+            BY 4.0.
+          </li>
         </ul>
         <p>Es gibt keine Analyse, kein Tracking und keine Werbung.</p>
       </Section>
@@ -62,6 +77,10 @@ export function PrivacyNotice() {
       <Section title="Wie lange wir Daten speichern">
         <ul className="list-disc space-y-1 pl-5">
           <li>Konto und Profil bis du dein Konto löschst, dann sofort.</li>
+          <li>
+            Dein Ort, bis du ihn entfernst, durch einen anderen ersetzt oder dein Konto löschst, dann sofort. Bei
+            Open-Meteo: Anfragedaten in Webserver-Protokollen bis zu 90 Tage (Frist des Anbieters).
+          </li>
           <li>
             Die Zähler des Missbrauchsschutzes werden automatisch gelöscht: beim Login nach höchstens 20 Minuten,
             bei der Registrierung nach höchstens 65 Minuten.
@@ -71,10 +90,17 @@ export function PrivacyNotice() {
         </ul>
       </Section>
 
+      <Section title="So entfernst du deinen Ort">
+        <p>
+          Wähle in der Übersicht „Ort entfernen“ und bestätige. Beim Löschen des Kontos wird der Ort ebenfalls
+          gelöscht.
+        </p>
+      </Section>
+
       <Section title="So löschst du dein Konto">
         <p>
           Melde dich an, öffne in der Kopfzeile das Konto-Menü mit deiner E-Mail-Adresse, wähle „Konto löschen“
-          und bestätige. Konto und Profil werden sofort gelöscht.
+          und bestätige. Konto, Profil und gespeicherter Ort werden sofort gelöscht.
         </p>
       </Section>
 

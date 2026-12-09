@@ -26,7 +26,7 @@ Es gibt keine Navigation, nur Routen.
 
 - **Kopfzeile (nur angemeldet):** links der Name „PlanWetter“, rechts ein Konto-Menü mit der E-Mail des Nutzers als Auslöser und dem Eintrag „Konto löschen“, daneben der Button „Abmelden“. Es gibt keine Seitenleiste.
 - **Fußzeile (alle Seiten):** Link „Datenschutz“.
-- **Inhalt:** eine Spalte mit begrenzter Breite. Darin stehen Abschnitte als Karten: Ort & Vorhersage (PROJ-2), Grenzwerte und Bewertung (PROJ-3).
+- **Inhalt:** eine Spalte mit begrenzter Breite. Darin stehen Abschnitte als Karten: Ort & Vorhersage (PROJ-2), Grenzwerte und Bewertung (PROJ-3). Die Willkommenskarte aus PROJ-1 entfällt, sobald PROJ-2 seinen Abschnitt einbaut (erlaubt durch `/refine PROJ-1` AC-19 vom 2026-12-09); die Seitenüberschrift „Übersicht“ für Screenreader bleibt.
 - **Mobil:** Die Karten stehen untereinander, die Kopfzeile bleibt einzeilig. Ein Burger-Menü ist nicht nötig.
 
 ## Seitenmuster
