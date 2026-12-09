@@ -26,11 +26,12 @@ function builder(): unknown {
   return proxy
 }
 
+// Reads go through the user's client (RLS, AC-12); the write is server-only (BUG-1), so it must use
+// the service-role client: signed-in users have no INSERT/UPDATE on weather_checks.
 const from = vi.fn(() => builder())
+const adminFrom = vi.fn(() => builder())
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ from }) }))
-vi.mock('@/lib/supabase/admin', () => {
-  throw new Error('the admin client must never be used for user data')
-})
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ from: adminFrom }) }))
 
 const { getLastCheckSummary, saveCheck } = await import('./checks.data')
 const { THRESHOLD_DEFAULTS } = await import('./thresholds.schema')
@@ -54,6 +55,7 @@ const argsOf = (method: string) => calls.find((c) => c.method === method)?.args
 beforeEach(() => {
   calls = []
   from.mockClear()
+  adminFrom.mockClear()
   vi.restoreAllMocks()
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -62,7 +64,8 @@ describe('saveCheck (AC-8, AC-15, EC-3)', () => {
   it('upserts exactly the snapshot fields, keyed by user_id', async () => {
     outcome = { data: null, error: null }
     await expect(saveCheck(USER, check)).resolves.toEqual({ ok: true })
-    expect(from).toHaveBeenCalledWith('weather_checks')
+    expect(adminFrom).toHaveBeenCalledWith('weather_checks')
+    expect(from).not.toHaveBeenCalled()
     const [row, options] = argsOf('upsert') as [Record<string, unknown>, unknown]
     expect(options).toEqual({ onConflict: 'user_id' })
     expect(Object.keys(row).sort()).toEqual(['checked_at', 'country', 'days', 'name', 'region', 'source', 'thresholds', 'user_id'])
@@ -95,6 +98,8 @@ describe('getLastCheckSummary (AC-9)', () => {
   it('reads time and place name of the own row only', async () => {
     outcome = { data: { checked_at: check.checkedAt, name: 'Neukirchen' }, error: null }
     await expect(getLastCheckSummary(USER)).resolves.toEqual({ ok: true, summary: { checkedAt: check.checkedAt, name: 'Neukirchen' } })
+    expect(from).toHaveBeenCalledWith('weather_checks')
+    expect(adminFrom).not.toHaveBeenCalled()
     expect(argsOf('select')).toEqual(['checked_at, name'])
     expect(argsOf('eq')).toEqual(['user_id', USER])
   })

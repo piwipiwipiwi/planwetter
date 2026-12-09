@@ -146,7 +146,8 @@ Button „Grenzwerte speichern“, gesperrt während des Speicherns (EC-4). Fehl
 - Keine E-Mail, keine IP, keine weiteren Felder (AC-15).
 - Gehört: dem Nutzer. Kept until: die nächste Prüfung ersetzt sie, der Ort wird entfernt oder das Konto gelöscht.
 
-**Zugriff (RLS, beide Tabellen):** Rechte für `anon` und `public` vollständig entzogen; `authenticated` darf lesen, anlegen, ändern und löschen, jeweils nur die Zeile mit der eigenen Nutzer-ID (vier Policies, beim Anlegen und Ändern auch für die neuen Werte). Kein Admin-Client (AC-12).
+**Zugriff (RLS, beide Tabellen):** Rechte für `anon` und `public` vollständig entzogen. Bei `weather_thresholds` darf `authenticated` lesen, anlegen, ändern und löschen, jeweils nur die Zeile mit der eigenen Nutzer-ID (vier Policies, beim Anlegen und Ändern auch für die neuen Werte), ohne Admin-Client (AC-12).
+Bei `weather_checks` darf `authenticated` nur die eigene Zeile **lesen** (eine Policy). Geschrieben wird die Prüfung ausschließlich vom Server: `saveCheck` nutzt den serverseitigen Service-Role-Client mit der Nutzer-ID aus `requireUser()`. Gelöscht wird sie nur über die Löschweitergabe von Ort bzw. Konto. Geändert nach QA-Befund BUG-1 (Migration `20261209130000_proj3_checks_server_write.sql`), siehe Technical Decisions.
 
 ## Behaviors & Access
 
@@ -198,3 +199,4 @@ Neuer Absatz in `PrivacyNotice.tsx` unter dem Ort-Absatz, sinngemäß: „Persö
 | Grenzwerte als zehn eigene Zahlenspalten mit Prüfbedingungen | Bereiche und Rangfolge werden zusätzlich von der Datenbank erzwungen (zweite Verteidigungslinie) | Eine strukturierte Spalte | Eine Änderung der Regeln braucht eine Migration | 2026-12-09 |
 | Eigener Ordner `src/features/rating`, nutzt `weather` nur über `getForecastForUser` und dessen Typen | Klare Zuständigkeit je Feature, wie in PROJ-2 angekündigt | Bewertung in `src/features/weather` | Die Zusammensetzung beider Karten (`DashboardWeather`) liegt bei PROJ-3 | 2026-12-09 |
 | Keine neuen Pakete | shadcn `dialog`, `badge`, `form`, `skeleton`, react-hook-form und Zod sind vorhanden | — | — | 2026-12-09 |
+| `weather_checks` schreibt nur der Server (Service-Role-Client in `saveCheck`); `authenticated` darf nur lesen (QA BUG-1, vom Nutzer freigegeben, SEC-08) | Vorher konnte ein Nutzer seine eigene Prüfung über die REST-Schnittstelle mit erfundenen Tagen, Grenzwerten, Zusatzfeldern (z. B. Koordinaten, gegen AC-15) und beliebigem Zeitpunkt überschreiben. Erst so gilt die Zusage „die gespeicherte Prüfung entspricht der angezeigten“ | Rechte behalten und nur Struktur und Größe der JSON-Spalten per Prüfbedingung begrenzen | Ein Schreibpfad umgeht RLS; die Nutzer-ID darf nur aus `requireUser()` kommen (einziger Aufrufer `rating.server.ts`). Die Server-Umgebung braucht den Service-Role-Key, den PROJ-1 schon nutzt | 2026-12-09 |

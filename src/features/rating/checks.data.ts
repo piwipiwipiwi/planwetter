@@ -1,7 +1,11 @@
-// PROJ-3: the user's last check, through the user's own client so RLS applies (AC-12). Never the
-// admin client. Writes exactly the snapshot fields of the data model — no coordinates (AC-15).
+// PROJ-3: the user's last check. Reading goes through the user's own client so RLS applies (AC-12).
+// Writing is server-only (BUG-1): signed-in users have no INSERT/UPDATE on weather_checks, so a check
+// cannot be made up through the REST API. saveCheck writes through the service-role client; the user
+// id must come from requireUser(), never from the browser. Writes exactly the snapshot fields of the
+// data model — no coordinates (AC-15).
 import 'server-only'
 import { z } from 'zod'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import type { RatedDay } from './rating.rules'
 import type { Thresholds } from './thresholds.schema'
@@ -26,7 +30,10 @@ function fail(operation: string): Failure {
   return { ok: false, code: 'storage_failed' }
 }
 
-/** Creates or replaces the user's one check (AC-8, EC-3). Fails when the place is gone (AC-14). */
+/**
+ * Creates or replaces the user's one check (AC-8, EC-3). Fails when the place is gone (AC-14).
+ * `userId` must come from requireUser(): the service-role client does not apply RLS.
+ */
 export async function saveCheck(userId: string, check: CheckToSave): Promise<{ ok: true } | Failure> {
   // Picked field by field so nothing beyond the snapshot ever reaches the table (AC-15).
   const row = {
@@ -45,8 +52,7 @@ export async function saveCheck(userId: string, check: CheckToSave): Promise<{ o
     thresholds: check.thresholds,
   }
   try {
-    const supabase = await createClient()
-    const { error } = await supabase
+    const { error } = await createAdminClient()
       .from('weather_checks')
       .upsert(row, { onConflict: 'user_id' })
       .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
