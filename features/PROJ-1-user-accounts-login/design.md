@@ -50,7 +50,7 @@ Root-Layout (alle Seiten)
 |   |   +-- Eintrag „Konto löschen“ → Bestätigungsdialog (AC-22, EC-6)
 |   +-- rechts: Button „Abmelden“ (AC-17)
 +-- Inhaltsspalte
-    +-- Karte „Willkommen bei PlanWetter …“ (AC-19, wird von PROJ-2/3 ersetzt)
+    +-- Überschrift „Übersicht“ (nur für Screenreader) + Inhaltsbereich; bis PROJ-2 Karte „Willkommen bei PlanWetter …“ (AC-19, seit 2026-12-09 ohne Kartentext)
 
 /privacy  (für alle, ohne Anmeldung)
 +-- Datenschutzhinweise (AC-23)
@@ -79,7 +79,7 @@ Root-Layout (alle Seiten)
 | `src/lib/supabase/admin.ts` (server-only, geteilt) | Admin-Client mit dem Service-Role-Schlüssel. **Nur** für die Zähler-Funktionen und die Kontolöschung. Dient nie für Nutzerdaten-Abfragen, die RLS umgehen würden. | `@supabase/supabase-js` |
 | `src/app/(public)/login/page.tsx`, `src/app/(public)/signup/page.tsx` | Seiten, die die Formulare einbinden | Feature-Komponenten |
 | `src/app/(app)/layout.tsx` | Geschütztes Layout: ruft `requireUser()` auf, zeigt `AppHeader` und `BfcacheGuard` | `session.ts`, `AppHeader` |
-| `src/app/(app)/dashboard/page.tsx` | Übersicht mit Willkommenskarte (AC-19) | shadcn `card` |
+| `src/app/(app)/dashboard/page.tsx` | Übersicht: Überschrift „Übersicht“ und Inhaltsbereich (AC-19); die Willkommenskarte ersetzt PROJ-2 | shadcn `card` |
 | `src/app/privacy/page.tsx` | Seite „Datenschutz“ | `PrivacyNotice` |
 | `src/app/page.tsx` | Ersetzt die Next.js-Startseite. Leitet zu `/dashboard` oder `/login` weiter (AC-15) | `session.ts` |
 | `src/app/layout.tsx` | `lang="de"`, Inter über `next/font`, Hell- und Dunkelmodus nach Systemeinstellung, Toaster, Fußzeile mit Link „Datenschutz“ | `next-themes`, shadcn `sonner` |
