@@ -1,6 +1,6 @@
 // Privacy notice (AC-23, Art. 13 GDPR). Source of truth: docs/privacy.md and
-// features/PROJ-1-user-accounts-login/design.md and features/PROJ-2-location-weather/design.md →
-// "Datenschutzhinweise". When a service or a
+// features/PROJ-1-user-accounts-login/design.md, features/PROJ-2-location-weather/design.md and
+// features/PROJ-3-weather-rating/design.md → "Datenschutzhinweise" / "Datenschutzhinweis (AC-16)". When a service or a
 // retention period changes there, this text changes with it.
 import type { ReactNode } from 'react'
 
@@ -47,6 +47,14 @@ export function PrivacyNotice() {
             Koordinaten des Orts, den du ausgewählt hast, damit wir dir dafür die Vorhersage zeigen können (Art. 6
             Abs. 1 lit. b DSGVO). Dein Suchbegriff und die Vorhersage werden nicht gespeichert.
           </li>
+          <li>
+            <strong className="font-medium text-foreground">Persönliche Wetterbewertung:</strong> Wir speichern zu
+            deinem Konto deine zehn Grenzwerte und deine letzte Wetterprüfung (Zeitpunkt, Ortsname, Region und Land,
+            die bewerteten Vorhersagewerte, die verwendeten Grenzwerte und das Ergebnis, keine Koordinaten). Zweck
+            ist die persönliche Bewertung der Vorhersage. Jede neue Prüfung ersetzt die vorige. Die Prüfung wird
+            gelöscht, wenn du deinen Ort entfernst, Grenzwerte und Prüfung werden gelöscht, wenn du dein Konto
+            löschst. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO.
+          </li>
         </ul>
       </Section>
 
@@ -82,6 +90,10 @@ export function PrivacyNotice() {
             Open-Meteo: Anfragedaten in Webserver-Protokollen bis zu 90 Tage (Frist des Anbieters).
           </li>
           <li>
+            Deine Grenzwerte, bis du neue speicherst oder dein Konto löschst. Deine letzte Wetterprüfung, bis die
+            nächste sie ersetzt, du deinen Ort entfernst oder dein Konto löschst.
+          </li>
+          <li>
             Die Zähler des Missbrauchsschutzes werden automatisch gelöscht: beim Login nach höchstens 20 Minuten,
             bei der Registrierung nach höchstens 65 Minuten.
           </li>
@@ -100,7 +112,7 @@ export function PrivacyNotice() {
       <Section title="So löschst du dein Konto">
         <p>
           Melde dich an, öffne in der Kopfzeile das Konto-Menü mit deiner E-Mail-Adresse, wähle „Konto löschen“
-          und bestätige. Konto, Profil und gespeicherter Ort werden sofort gelöscht.
+          und bestätige. Konto, Profil und gespeicherter Ort werden sofort gelöscht, ebenso deine Grenzwerte und deine letzte Wetterprüfung.
         </p>
       </Section>
 

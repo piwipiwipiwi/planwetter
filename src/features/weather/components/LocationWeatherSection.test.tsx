@@ -189,3 +189,71 @@ describe('LocationWeatherSection', () => {
     expect(forecastList()).toBeInTheDocument()
   })
 })
+
+describe('LocationWeatherSection — optional inputs for a neighbouring card (PROJ-3)', () => {
+  const withExtra = (location: typeof berlin) => ({ ...forecastFor(location), extra: 'rating' })
+
+  it('uses the given loader instead of loadForecast and reports loading, then ok with the full result', async () => {
+    const loader = vi.fn().mockResolvedValue(withExtra(berlin))
+    const reports: unknown[] = []
+    render(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader} onForecastChange={(r) => reports.push(r)} />)
+    await waitFor(() => expect(forecastList()).toBeInTheDocument())
+    expect(actions.loadForecast).not.toHaveBeenCalled()
+    expect(loader).toHaveBeenCalledTimes(1)
+    expect(reports).toEqual([{ kind: 'loading' }, { kind: 'ok', result: withExtra(berlin) }])
+  })
+
+  it('reports idle without a place and an error with the full result', async () => {
+    const reports: unknown[] = []
+    const { unmount } = render(<LocationWeatherSection initial={{ ok: true, location: null }} onForecastChange={(r) => reports.push(r)} />)
+    expect(reports).toEqual([{ kind: 'idle' }])
+    unmount()
+
+    reports.length = 0
+    const loader = vi.fn().mockResolvedValue({ ok: false, code: 'timeout', extra: 'x' })
+    render(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader} onForecastChange={(r) => reports.push(r)} />)
+    await waitFor(() => expect(reports).toHaveLength(2))
+    expect(reports[1]).toEqual({ kind: 'error', result: { ok: false, code: 'timeout', extra: 'x' } })
+  })
+
+  it('reports a thrown loader as an error and a failed place read as storage_failed', async () => {
+    const reports: unknown[] = []
+    const loader = vi.fn().mockRejectedValue(new Error('network'))
+    render(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader} onForecastChange={(r) => reports.push(r)} />)
+    await waitFor(() => expect(reports).toHaveLength(2))
+    expect(reports[1]).toEqual({ kind: 'error', result: { ok: false, code: 'unavailable' } })
+
+    const failed: unknown[] = []
+    render(<LocationWeatherSection initial={{ ok: false }} loader={loader} onForecastChange={(r) => failed.push(r)} />)
+    expect(failed).toEqual([{ kind: 'error', result: { ok: false, code: 'storage_failed' } }])
+  })
+
+  it('EC-6: a late, dropped answer is never reported', async () => {
+    const first = deferred<unknown>()
+    const second = deferred<unknown>()
+    const loader = vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    const reports: { kind: string }[] = []
+    const { rerender } = render(
+      <LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader} onForecastChange={(r) => reports.push(r)} reloadSignal={0} />,
+    )
+    rerender(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader} onForecastChange={(r) => reports.push(r)} reloadSignal={1} />)
+    expect(loader).toHaveBeenCalledTimes(2)
+    await act(async () => second.resolve({ ok: false, code: 'unavailable' }))
+    await act(async () => first.resolve(withExtra(berlin)))
+    expect(reports.map((r) => r.kind)).toEqual(['loading', 'loading', 'error'])
+    expect(forecastList()).not.toBeInTheDocument()
+  })
+
+  it('the reload signal reloads only with a saved place, not on first render', async () => {
+    const loader = vi.fn().mockResolvedValue(withExtra(berlin))
+    const { rerender } = render(<LocationWeatherSection initial={{ ok: true, location: null }} loader={loader} reloadSignal={0} />)
+    rerender(<LocationWeatherSection initial={{ ok: true, location: null }} loader={loader} reloadSignal={1} />)
+    expect(loader).not.toHaveBeenCalled()
+
+    const loader2 = vi.fn().mockResolvedValue(withExtra(berlin))
+    const view = render(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader2} reloadSignal={5} />)
+    await waitFor(() => expect(loader2).toHaveBeenCalledTimes(1))
+    view.rerender(<LocationWeatherSection initial={{ ok: true, location: berlin }} loader={loader2} reloadSignal={6} />)
+    await waitFor(() => expect(loader2).toHaveBeenCalledTimes(2))
+  })
+})
